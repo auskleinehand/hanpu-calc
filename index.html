@@ -192,7 +192,12 @@
           <div class="qr-area" id="qr-area">
             <div style="font-size:12px; color:#475569; margin-bottom:6px;">このQRをカメラで読むと自動連携されます</div>
             <img src="./qr.png" width="200" height="200" style="background:#fff; padding:8px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.15);" alt="招待QR">
+            <div style="margin-top:10px; display:flex; gap:6px; align-items:center;">
+              <input type="text" id="invite-url-text" readonly style="flex:1; padding:6px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; color:#334155; user-select:all; -webkit-user-select:all;">
+              <button class="action-btn btn-deposit" style="padding:7px 12px; font-size:12px; white-space:nowrap;" onclick="copyInviteUrl()">URLコピー</button>
+            </div>
           </div>
+
         </div>
 
         <div style="font-size:12px; color:#64748b; margin-bottom:8px;">※ ≡ を長押しして上下にドラッグで並べ替え／丸タップで色変更</div>
@@ -618,10 +623,33 @@
     container.appendChild(canvas);
   }
 
+  function getInviteUrl() {
+    const url = localStorage.getItem(KEY_GAS) || '';
+    const match = url.match(/\/s\/([^\/]+)\/exec/);
+    if (match) return location.origin + location.pathname + '?id=' + match.at(1);
+    if (url) return location.origin + location.pathname + '?api=' + encodeURIComponent(url);
+    return location.origin + location.pathname;
+  }
+
   function toggleQR() {
     const area = document.getElementById('qr-area');
-    area.style.display = (area.style.display === 'block') ? 'none' : 'block';
+    if (area.style.display === 'block') { area.style.display = 'none'; return; }
+    document.getElementById('invite-url-text').value = getInviteUrl();
+    area.style.display = 'block';
   }
+
+  function copyInviteUrl() {
+    const text = document.getElementById('invite-url-text').value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('招待URLをコピーしました！'));
+    } else {
+      const el = document.getElementById('invite-url-text');
+      el.select();
+      document.execCommand('copy');
+      showToast('招待URLをコピーしました！');
+    }
+  }
+
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 </script>
