@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hanpu-calc-v3';
+const CACHE_NAME = 'hanpu-calc-v4';
 const ASSETS = new Array('./', './index.html', './manifest.json', './icon.png');
 
 self.addEventListener('install', e => {
