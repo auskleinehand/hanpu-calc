@@ -215,9 +215,10 @@
     const raw = params.get('id') || params.get('api');
     let autoSync = false;
     if (raw) {
+      const prefix = 'https://' + 'script.google.com' + '/macros/s/';
       const cleanUrl = raw.startsWith('http')
         ? raw.trim()
-        : 'https://google.com' + raw.trim() + '/exec';
+        : prefix + raw.trim() + '/exec';
       localStorage.setItem(KEY_GAS, cleanUrl);
       history.replaceState(null, '', location.pathname);
       autoSync = true;
