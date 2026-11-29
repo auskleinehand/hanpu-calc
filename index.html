@@ -133,7 +133,7 @@
       <div class="change-wrap"><div class="summary-box"><div class="summary-label">お戻し</div><div class="summary-val val-change" id="disp-change">¥0</div></div><button class="btn-ac" onclick="allClear()">AC</button></div>
     </div>
   </div>
-  <div class="tile-container"><div class="tile-grid cols-3" id="tile-grid"></div></div>
+  <div class="tile-container"><div class="tile-grid cols-4" id="tile-grid"></div></div>
   <div class="float-plus-wrap"><button class="float-plus" onclick="openCustomNumpad()">＋<span class="plus-badge" id="custom-badge" style="display:none;">0</span></button></div>
   <div class="float-minus-wrap"><button class="float-minus" id="btn-minus" onclick="toggleMinus()">−</button><div class="minus-label">再度押して取消</div></div>
   <div class="toast" id="toast"></div>
@@ -199,7 +199,7 @@
         </div>
 
         <div class="card-box">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">スプレッドシートと同期・招待</div>
+          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">データ同期・招待</div>
           <div style="display:flex; gap:8px;">
             <button class="action-btn btn-deposit" style="flex:1; font-size:13px; padding:10px;" onclick="syncFromGAS()">最新授与品を取得</button>
             <button class="action-btn btn-clear" style="flex:1; font-size:13px; padding:10px;" onclick="toggleQR()">招待用QR表示</button>
@@ -219,15 +219,7 @@
       </div>
 
      <!-- 管理者設定タブ -->
-     <div class="settings-body" id="body-admin" style="display:none;">
-        <div class="card-box">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">GASWebAppURL</div>
-          <div class="form-row" style="margin-bottom:0;">
-            <input type="text" id="in-gas-url" placeholder="https://google.com...">
-            <button class="action-btn btn-clear" style="padding:0 12px; font-size:13px;" onclick="saveGasUrl()">保存</button>
-          </div>
-        </div>
-
+      <div class="settings-body" id="body-admin" style="display:none;">
         <div class="card-box">
           <div style="font-size:13px; font-weight:bold; margin-bottom:6px;" id="admin-form-title">新規授与品の追加（全端末共通）</div>
           <div class="form-row">
@@ -238,10 +230,17 @@
         </div>
 
         <div class="edit-list" id="admin-list"></div>
-        <button class="action-btn btn-enter" style="width:100%; margin-top:14px; padding:14px;" onclick="pushToGAS()">スプレッドシートへ保存（全体反映）</button>
+        <button class="action-btn btn-enter" style="width:100%; margin-top:14px; margin-bottom:24px; padding:14px;" onclick="pushToGAS()">変更を保存（全端末に反映）</button>
+
+        <details class="card-box" style="padding:10px 12px;">
+          <summary style="font-size:12px; color:#64748b; font-weight:bold; cursor:pointer;">システム連携設定（通常は変更不要）</summary>
+          <div class="form-row" style="margin-top:8px; margin-bottom:0;">
+            <input type="text" id="in-gas-url" placeholder="https://google.com...">
+            <button class="action-btn btn-clear" style="padding:0 12px; font-size:13px;" onclick="saveGasUrl()">保存</button>
+          </div>
+        </details>
       </div>
-    </div>
-  </div>
+
 
  <script>
   // ローカルストレージの保存キーとカラーパレット（全10色）
@@ -255,7 +254,7 @@
 
   // アプリ全体の状態管理用変数
   let masterItems = [];
-  let prefs = { cols: 3, order: [], colors: {}, keepAwake: false };
+  let prefs = { cols: 4, order: [], colors: {}, keepAwake: false };
   let displayList = [];
   let cart = {}, customExtras = [], minusMode = false, depositAmount = 0, numpadBuffer = "";
   let numpadMode = 'deposit'; // 'deposit'（お預かり） or 'custom'（臨時追加）
@@ -320,7 +319,7 @@
       const p = JSON.parse(localStorage.getItem(KEY_PREFS));
       if (p) {
         prefs = {
-          cols: p.cols || 3,
+          cols: p.cols || 4,
           order: p.order || [],
           colors: p.colors || {},
           keepAwake: !!p.keepAwake
@@ -653,7 +652,7 @@
   async function pushToGAS() {
     const url = localStorage.getItem(KEY_GAS);
     if (!url) { showToast('先にGASのURLを保存してください'); return; }
-    showToast('スプレッドシートへ送信中...');
+    showToast('変更を反映中...');
     try {
       const saveUrl = `${url}?action=save&data=${encodeURIComponent(JSON.stringify(adminDraft))}`;
       const res = await fetch(saveUrl);
@@ -662,7 +661,7 @@
         masterItems = JSON.parse(JSON.stringify(adminDraft));
         localStorage.setItem(KEY_ITEMS, JSON.stringify(masterItems));
         renderPersonalList();
-        showToast('スプレッドシートに反映しました！');
+        showToast('変更を反映しました！');
       } else {
         showToast('保存に失敗しました');
       }
