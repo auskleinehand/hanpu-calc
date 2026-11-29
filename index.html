@@ -475,7 +475,7 @@
     const url = localStorage.getItem(KEY_GAS);
     if (!url) { showToast('管理者設定でGASのURLを登録してください'); return; }
     const inviteUrl = `${location.origin + location.pathname}?api=${encodeURIComponent(url)}`;
-    document.getElementById('qr-img').src = `https://qrserver.com{encodeURIComponent(inviteUrl)}`;
+    document.getElementById('qr-img').src = `https://quickchart.io{encodeURIComponent(inviteUrl)}`;
     area.style.display = 'block';
   }
 
