@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#1e293b">
 <link rel="manifest" href="./manifest.json">
 <title>頒布会計</title>
+
+<script src="https://cloudflare.com"></script>
+
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f3f4f6; color: #1f2937; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
@@ -474,10 +477,12 @@
     if (area.style.display === 'block') { area.style.display = 'none'; return; }
     const url = localStorage.getItem(KEY_GAS);
     if (!url) { showToast('管理者設定でGASのURLを登録してください'); return; }
-    const inviteUrl = `${location.origin + location.pathname}?api=${encodeURIComponent(url)}`;
-    document.getElementById('qr-img').src = 'https://quickchart.io' + encodeURIComponent(inviteUrl);
+    const inviteUrl = location.origin + location.pathname + '?api=' + encodeURIComponent(url);
+    const qr = new QRious({ value: inviteUrl, size: 200 });
+    document.getElementById('qr-img').src = qr.toDataURL();
     area.style.display = 'block';
   }
+
 
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
