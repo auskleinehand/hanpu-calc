@@ -87,13 +87,12 @@
   .btn-edit-row { background: #e0f2fe; color: #0369a1; }
   .btn-del-row { background: #fee2e2; color: #b91c1c; }
   .qr-area { text-align: center; margin-top: 10px; display: none; }
-  .qr-area img { border: 4px solid #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
   .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.92); color: #fff; padding: 14px 24px; border-radius: 10px; font-size: 16px; font-weight: bold; z-index: 200; display: none; text-align: center; }
 </style>
 </head>
 <body>
   <div class="header"><h1>頒布会計</h1><button class="btn-settings" onclick="openSettings()">⚙️</button></div>
-  <div class="minus-banner">⚠️ 減算適用中：引く商品を選択</div>
+  <div class="minus-banner">⚠️ マイナス適用中：引く商品を1つタップ</div>
   <div class="display-panel">
     <div class="summary-grid">
       <div class="summary-box"><div class="summary-label">初穂料（合計）</div><div class="summary-val val-total" id="disp-total">¥0</div></div>
@@ -105,7 +104,7 @@
   <div class="float-minus-wrap"><button class="float-minus" id="btn-minus" onclick="toggleMinus()">−</button><div class="minus-label">再度押して取消</div></div>
   <div class="toast" id="toast"></div>
 
-    <!-- お預かり金テンキーモーダル -->
+   <!-- お預かり金テンキーモーダル -->
   <div class="modal-overlay" id="numpad-modal">
     <div class="numpad-sheet">
       <div style="font-size:14px; color:#64748b; margin-bottom:4px;">お預かり金額（初穂料: <span id="modal-total">¥0</span>）</div>
@@ -160,7 +159,7 @@
           </div>
           <div class="qr-area" id="qr-area">
             <div style="font-size:12px; color:#475569; margin-bottom:6px;">このQRをカメラで読むと自動連携されます</div>
-            <img id="qr-img" src="" width="180" height="180" alt="招待QR">
+            <div id="qr-box" style="display:inline-block; background:#fff; padding:10px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.15);"></div>
           </div>
         </div>
 
@@ -171,9 +170,9 @@
       <!-- 管理者設定タブ -->
       <div class="settings-body" id="body-admin" style="display:none;">
         <div class="card-box">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">スプレッドシート連携URL（GAS）</div>
+          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">GASウェブアプリURL</div>
           <div class="form-row" style="margin-bottom:0;">
-            <input type="text" id="in-gas-url" placeholder="https://google.com...">
+            <input type="text" id="in-gas-url" placeholder="https://google.com">
             <button class="action-btn btn-clear" style="padding:0 12px; font-size:13px;" onclick="saveGasUrl()">保存</button>
           </div>
         </div>
@@ -192,7 +191,8 @@
       </div>
     </div>
   </div>
-<script>
+
+ <script>
   const KEY_ITEMS = 'hanpu_items_v1';
   const KEY_PREFS = 'hanpu_prefs_v1';
   const KEY_GAS = 'hanpu_gas_url_v1';
@@ -228,7 +228,6 @@
     if (autoSync) syncFromGAS(true);
   };
 
-
   function loadLocalData() {
     try { masterItems = JSON.parse(localStorage.getItem(KEY_ITEMS)) || new Array(); } catch (e) { masterItems = new Array(); }
     if (masterItems.length === 0) {
@@ -256,7 +255,6 @@
   }
 
   function formatYen(num) { return '¥' + Number(num).toLocaleString(); }
-
   function formatProductName(name) { return escapeHtml(name).replace(/\//g, '<br>'); }
 
   function showToast(msg) {
@@ -313,8 +311,13 @@
     const total = getTotal();
     document.getElementById('disp-total').textContent = formatYen(total);
     document.getElementById('disp-deposit').textContent = formatYen(depositAmount);
-    const change = depositAmount > 0 ? Math.max(0, depositAmount - total) : 0;
-    document.getElementById('disp-change').textContent = formatYen(change);
+    const elChange = document.getElementById('disp-change');
+    if (depositAmount > 0) {
+      const diff = depositAmount - total;
+      elChange.textContent = diff >= 0 ? formatYen(diff) : '▲' + formatYen(Math.abs(diff));
+    } else {
+      elChange.textContent = formatYen(0);
+    }
   }
 
   function allClear() { cart = {}; depositAmount = 0; minusMode = false; updateMinusUI(); renderTiles(); }
@@ -344,7 +347,8 @@
     if (val < total) { showToast('お預かり金が不足しています'); return; }
     depositAmount = val; closeNumpad(); updateSummary();
   }
-  function openSettings() {
+
+    function openSettings() {
     switchTab('personal'); updateColSelectorUI(); renderPersonalList();
     document.getElementById('qr-area').style.display = 'none';
     document.getElementById('in-gas-url').value = localStorage.getItem(KEY_GAS) || '';
@@ -456,9 +460,7 @@
       } else {
         showToast('保存に失敗しました');
       }
-    } catch (e) {
-      showToast('送信エラーが発生しました');
-    }
+    } catch (e) { showToast('送信エラーが発生しました'); }
   }
 
   async function syncFromGAS(isAuto = false) {
@@ -476,6 +478,114 @@
     } catch (e) { if (!isAuto) showToast('取得に失敗しました（URLを確認してください）'); }
   }
 
+    function drawQRCode(container, text) {
+    const UTF8 = new TextEncoder().encode(text);
+    const EXP = new Array(256), LOG = new Array(256);
+    for (let i = 0, x = 1; i < 256; i++) { EXP[i] = x; LOG[x] = i; x = (x << 1) ^ (x & 128 ? 285 : 0); }
+    const mul = (a, b) => (a && b) ? EXP[(LOG[a] + LOG[b]) % 255] : 0;
+    const polyMul = (p, q) => {
+      const r = new Array(p.length + q.length - 1).fill(0);
+      for (let i = 0; i < p.length; i++) for (let j = 0; j < q.length; j++) r[i + j] ^= mul(p.at(i), q.at(j));
+      return r;
+    };
+    const VERS = new Array(
+      null,
+      new Array(19, 7, 1), new Array(34, 10, 1), new Array(55, 15, 1), new Array(80, 20, 1),
+      new Array(108, 26, 1), new Array(68, 18, 2), new Array(78, 20, 2), new Array(97, 24, 2)
+    );
+    let ver = 1;
+    while (ver <= 8 && UTF8.length + 2 > VERS.at(ver).at(0) * VERS.at(ver).at(2)) ver++;
+    const info = VERS.at(ver), dc = info.at(0), ec = info.at(1), blocks = info.at(2);
+    const totalData = dc * blocks;
+    const bits = new Array();
+    const pushB = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+    pushB(4, 4); pushB(UTF8.length, 8);
+    UTF8.forEach(b => pushB(b, 8));
+    pushB(0, 4);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const bytes = new Array();
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits.at(i + j);
+      bytes.push(b);
+    }
+    while (bytes.length < totalData) bytes.push(bytes.length % 2 === totalData % 2 ? 236 : 17);
+    let gen = new Array(1);
+    for (let i = 0; i < ec; i++) gen = polyMul(gen, new Array(1, EXP[i]));
+    const dB = new Array(), eB = new Array();
+    for (let b = 0; b < blocks; b++) {
+      const chunk = bytes.slice(b * dc, (b + 1) * dc);
+      dB.push(chunk);
+      const msg = chunk.concat(new Array(ec).fill(0));
+      for (let i = 0; i < dc; i++) {
+        const c = msg.at(i);
+        if (c) for (let j = 0; j < gen.length; j++) msg[i + j] ^= mul(gen.at(j), c);
+      }
+      eB.push(msg.slice(dc));
+    }
+    const finalBytes = new Array();
+    for (let i = 0; i < dc; i++) for (let b = 0; b < blocks; b++) finalBytes.push(dB.at(b).at(i));
+    for (let i = 0; i < ec; i++) for (let b = 0; b < blocks; b++) finalBytes.push(eB.at(b).at(i));
+
+    const size = ver * 4 + 17;
+    const grid = Array.from({ length: size }, () => new Array(size).fill(null));
+    const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
+    const setMod = (r, c, v) => { grid.at(r)[c] = v; fixed.at(r)[c] = true; };
+    const finder = (r, c) => {
+      for (let dr = -1; dr <= 7; dr++) for (let dc2 = -1; dc2 <= 7; dc2++) {
+        const nr = r + dr, nc = c + dc2;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size)
+          setMod(nr, nc, (dr >= 0 && dr <= 6 && dc2 >= 0 && dc2 <= 6 && (dr === 0 || dr === 6 || dc2 === 0 || dc2 === 6 || (dr >= 2 && dr <= 4 && dc2 >= 2 && dc2 <= 4))) ? 1 : 0);
+      }
+    };
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+    if (ver >= 2) {
+      const p = size - 7;
+      for (let dr = -2; dr <= 2; dr++) for (let dc2 = -2; dc2 <= 2; dc2++)
+        setMod(p + dr, p + dc2, (Math.abs(dr) === 2 || Math.abs(dc2) === 2 || (dr === 0 && dc2 === 0)) ? 1 : 0);
+    }
+    for (let i = 8; i < size - 8; i++) { setMod(6, i, i % 2 === 0 ? 1 : 0); setMod(i, 6, i % 2 === 0 ? 1 : 0); }
+    setMod(size - 8, 8, 1);
+    const fmt = new Array(1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0);
+    const c1 = new Array(new Array(8,0),new Array(8,1),new Array(8,2),new Array(8,3),new Array(8,4),new Array(8,5),new Array(8,7),new Array(8,8),new Array(7,8),new Array(5,8),new Array(4,8),new Array(3,8),new Array(2,8),new Array(1,8),new Array(0,8));
+    const c2 = new Array(new Array(size-1,8),new Array(size-2,8),new Array(size-3,8),new Array(size-4,8),new Array(size-5,8),new Array(size-6,8),new Array(size-7,8),new Array(8,size-8),new Array(8,size-7),new Array(8,size-6),new Array(8,size-5),new Array(8,size-4),new Array(8,size-3),new Array(8,size-2),new Array(8,size-1));
+    for (let i = 0; i < 15; i++) {
+      setMod(c1.at(i).at(0), c1.at(i).at(1), fmt.at(i));
+      setMod(c2.at(i).at(0), c2.at(i).at(1), fmt.at(i));
+    }
+
+    const allBits = new Array();
+    finalBytes.forEach(b => { for (let i = 7; i >= 0; i--) allBits.push((b >> i) & 1); });
+    let bi = 0, up = true;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (let i = 0; i < size; i++) {
+        const r = up ? size - 1 - i : i;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (!fixed.at(r).at(c)) {
+            const bit = bi < allBits.length ? allBits.at(bi++) : 0;
+            grid.at(r)[c] = ((r + c) % 2 === 0) ? (bit ^ 1) : bit;
+          }
+        }
+      }
+      up = !up;
+    }
+
+    const scale = Math.floor(200 / size);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+      if (grid.at(r).at(c)) ctx.fillRect(c * scale, r * scale, scale, scale);
+    }
+    container.innerHTML = '';
+    container.appendChild(canvas);
+  }
+
   function toggleQR() {
     const area = document.getElementById('qr-area');
     if (area.style.display === 'block') { area.style.display = 'none'; return; }
@@ -485,14 +595,12 @@
     const inviteUrl = match
       ? (location.origin + location.pathname + '?id=' + match.at(1))
       : (location.origin + location.pathname + '?api=' + encodeURIComponent(url));
-    const img = document.getElementById('qr-img');
-    img.src = 'https://qrserver.com' + encodeURIComponent(inviteUrl);
+    drawQRCode(document.getElementById('qr-box'), inviteUrl);
     area.style.display = 'block';
   }
-
-
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 </script>
 </body>
 </html>
+
