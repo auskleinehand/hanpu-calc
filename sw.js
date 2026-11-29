@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hanpu-calc-v2';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'hanpu-calc-v3';
+const ASSETS = new Array('./', './index.html', './manifest.json', './icon.png');
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -15,7 +15,7 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  if (e.request.url.includes('://google.com')) return;
+  if (!e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
