@@ -1,6 +1,6 @@
 {
-  "name": "神社頒布レジ",
-  "short_name": "頒布レジ",
+  "name": "頒布会計",
+  "short_name": "頒布会計",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f3f4f6",
