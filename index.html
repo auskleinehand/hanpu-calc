@@ -124,7 +124,7 @@
 </head>
 <body>
   <div class="header"><h1>頒布会計</h1><button class="btn-settings" onclick="openSettings()">⚙️</button></div>
-  <div class="minus-banner">⚠️ マイナス適用中：引く商品を選択</div>
+  <div class="minus-banner">⚠️ マイナス適用中：引く授与品を選択</div>
   <div class="display-panel">
     <div class="summary-grid">
       <div class="summary-box"><div class="summary-label">初穂料（合計）</div><div class="summary-val val-total" id="disp-total">¥0</div></div>
@@ -177,7 +177,7 @@
         <div class="card-box">
           <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">タイルの横列数（正方形維持）</div>
           <div class="col-selector">
-            <div class="col-opt" id="col-3" onclick="setCols(3)">3列（標準）</div>
+            <div class="col-opt" id="col-3" onclick="setCols(3)">3列</div>
             <div class="col-opt" id="col-4" onclick="setCols(4)">4列</div>
             <div class="col-opt" id="col-5" onclick="setCols(5)">5列</div>
           </div>
@@ -186,7 +186,7 @@
         <div class="card-box">
           <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">スプレッドシートと同期・招待</div>
           <div style="display:flex; gap:8px;">
-            <button class="action-btn btn-deposit" style="flex:1; font-size:13px; padding:10px;" onclick="syncFromGAS()">最新商品を取得</button>
+            <button class="action-btn btn-deposit" style="flex:1; font-size:13px; padding:10px;" onclick="syncFromGAS()">最新授与品を取得</button>
             <button class="action-btn btn-clear" style="flex:1; font-size:13px; padding:10px;" onclick="toggleQR()">招待用QR表示</button>
           </div>
           <div class="qr-area" id="qr-area">
@@ -207,7 +207,7 @@
       <!-- 管理者設定タブ -->
       <div class="settings-body" id="body-admin" style="display:none;">
         <div class="card-box">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">GASウェブアプリURL</div>
+          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">GASWebAppURL</div>
           <div class="form-row" style="margin-bottom:0;">
             <input type="text" id="in-gas-url" placeholder="https://google.com">
             <button class="action-btn btn-clear" style="padding:0 12px; font-size:13px;" onclick="saveGasUrl()">保存</button>
@@ -215,9 +215,9 @@
         </div>
 
         <div class="card-box">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;" id="admin-form-title">新規商品の追加（全端末共通）</div>
+          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;" id="admin-form-title">新規授与品の追加（全端末共通）</div>
           <div class="form-row">
-            <input type="text" id="in-name" placeholder="商品名（/ で任意改行）">
+            <input type="text" id="in-name" placeholder="授与品名（/ で任意改行）">
             <input type="number" id="in-price" placeholder="初穂料（例：800）" inputmode="numeric">
           </div>
           <button class="action-btn btn-deposit" style="width:100%; padding:10px;" onclick="addOrUpdateAdminItem()" id="btn-admin-submit">リストに追加</button>
@@ -321,7 +321,7 @@
       if (cart[id] && cart[id] > 0) {
         cart[id]--;
         if (cart[id] === 0) delete cart[id];
-      } else { showToast('この商品は追加されていません'); }
+      } else { showToast('この授与品は追加されていません'); }
     } else {
       cart[id] = (cart[id] || 0) + 1;
     }
@@ -361,7 +361,7 @@
 
   function openNumpad() {
     const total = getTotal();
-    if (total === 0) { showToast('先に商品を選択してください'); return; }
+    if (total === 0) { showToast('先に授与品を選択してください'); return; }
     numpadBuffer = "";
     document.getElementById('modal-total').textContent = formatYen(total);
     document.getElementById('numpad-val').textContent = "0";
@@ -451,13 +451,13 @@
   function resetAdminForm() {
     editingAdminIdx = -1;
     document.getElementById('in-name').value = ''; document.getElementById('in-price').value = '';
-    document.getElementById('admin-form-title').textContent = '新規商品の追加（全端末共通）';
+    document.getElementById('admin-form-title').textContent = '新規授与品の追加（全端末共通）';
     document.getElementById('btn-admin-submit').textContent = 'リストに追加';
   }
 
   function addOrUpdateAdminItem() {
     const name = document.getElementById('in-name').value.trim(), price = Number(document.getElementById('in-price').value);
-    if (!name || isNaN(price) || price < 0) { showToast('商品名と金額を入力してください'); return; }
+    if (!name || isNaN(price) || price < 0) { showToast('授与品名と金額を入力してください'); return; }
     if (editingAdminIdx >= 0) { const t = adminDraft.at(editingAdminIdx); t.name = name; t.price = price; }
     else { adminDraft.push({ id: 'item_' + Date.now(), name, price }); }
     resetAdminForm(); renderAdminList();
@@ -466,7 +466,7 @@
   function startEditAdmin(idx) {
     const item = adminDraft.at(idx); editingAdminIdx = idx;
     document.getElementById('in-name').value = item.name; document.getElementById('in-price').value = item.price;
-    document.getElementById('admin-form-title').textContent = '商品の編集';
+    document.getElementById('admin-form-title').textContent = '授与品の編集';
     document.getElementById('btn-admin-submit').textContent = 'リストを更新';
   }
 
@@ -510,7 +510,7 @@
         masterItems = data; localStorage.setItem(KEY_ITEMS, JSON.stringify(masterItems));
         adminDraft = JSON.parse(JSON.stringify(masterItems));
         renderAdminList(); renderPersonalList(); buildDisplayList(); renderTiles();
-        showToast(isAuto ? '連携完了！商品を取得しました' : '最新商品に更新しました');
+        showToast(isAuto ? '連携完了！授与品を取得しました' : '最新授与品に更新しました');
       }
     } catch (e) { if (!isAuto) showToast('取得に失敗しました（URLを確認してください）'); }
   }
