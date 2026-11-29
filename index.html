@@ -78,9 +78,9 @@
   .col-opt { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-weight: bold; text-align: center; }
   .col-opt.active { background: #2563eb; color: #fff; border-color: #2563eb; }
   .edit-list { display: flex; flex-direction: column; gap: 8px; }
-  .edit-item { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 8px; touch-action: none; }
+  .edit-item { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 8px; touch-action: pan-y; }
   .edit-item.dragging { opacity: 0.5; background: #dbeafe; border: 2px dashed #2563eb; }
-  .drag-handle { font-size: 22px; color: #64748b; padding: 0 6px; }
+  .drag-handle { font-size: 22px; color: #64748b; padding: 4px 10px; touch-action: none; }
   .edit-info { flex: 1; }
   .mini-palette { display: flex; gap: 4px; flex-wrap: wrap; max-width: 136px; justify-content: flex-end; }
   .mini-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #94a3b8; }
@@ -423,14 +423,22 @@
 
   function setItemColor(id, color) { prefs.colors[id] = color; savePrefs(); renderPersonalList(); }
 
-  let dragSrcIdx = null, longPressTimer = null;
+  let dragSrcIdx = null, longPressTimer = null, startY = 0;
   function attachTouchSort(el) {
     const handle = el.querySelector('.drag-handle');
-    handle.addEventListener('touchstart', () => {
-      longPressTimer = setTimeout(() => { dragSrcIdx = Number(el.dataset.index); el.classList.add('dragging'); if (navigator.vibrate) navigator.vibrate(40); }, 220);
+    handle.addEventListener('touchstart', (e) => {
+      startY = e.touches[0].clientY;
+      longPressTimer = setTimeout(() => {
+        dragSrcIdx = Number(el.dataset.index);
+        el.classList.add('dragging');
+        if (navigator.vibrate) navigator.vibrate(40);
+      }, 600);
     }, { passive: true });
     handle.addEventListener('touchmove', (e) => {
-      if (dragSrcIdx === null) { clearTimeout(longPressTimer); return; }
+      if (dragSrcIdx === null) {
+        if (Math.abs(e.touches[0].clientY - startY) > 10) clearTimeout(longPressTimer);
+        return;
+      }
       e.preventDefault();
       const t = e.touches.item(0);
       const target = document.elementFromPoint(t.clientX, t.clientY)?.closest('.edit-item');
@@ -442,7 +450,10 @@
         document.querySelector(`#personal-list .edit-item[data-index="${dragSrcIdx}"]`)?.classList.add('dragging');
       }
     }, { passive: false });
-    const endDrag = () => { clearTimeout(longPressTimer); dragSrcIdx = null; document.querySelectorAll('.edit-item').forEach(i => i.classList.remove('dragging')); };
+    const endDrag = () => {
+      clearTimeout(longPressTimer); dragSrcIdx = null;
+      document.querySelectorAll('.edit-item').forEach(i => i.classList.remove('dragging'));
+    };
     handle.addEventListener('touchend', endDrag); handle.addEventListener('touchcancel', endDrag);
   }
 
