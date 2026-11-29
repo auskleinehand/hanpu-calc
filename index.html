@@ -210,16 +210,24 @@
 
   window.onload = () => {
     const params = new URLSearchParams(location.search);
+    const idParam = params.get('id');
     const apiParam = params.get('api');
-    if (apiParam) {
+    let autoSync = false;
+    if (idParam) {
+      localStorage.setItem(KEY_GAS, 'https://google.com' + idParam + '/exec');
+      history.replaceState(null, '', location.pathname);
+      autoSync = true;
+    } else if (apiParam) {
       localStorage.setItem(KEY_GAS, apiParam);
       history.replaceState(null, '', location.pathname);
+      autoSync = true;
     }
     loadLocalData();
     buildDisplayList();
     renderTiles();
-    if (apiParam) syncFromGAS(true);
+    if (autoSync) syncFromGAS(true);
   };
+
 
   function loadLocalData() {
     try { masterItems = JSON.parse(localStorage.getItem(KEY_ITEMS)) || new Array(); } catch (e) { masterItems = new Array(); }
@@ -279,7 +287,6 @@
         cart[id]--;
         if (cart[id] === 0) delete cart[id];
       } else { showToast('この商品は追加されていません'); }
-      minusMode = false; updateMinusUI();
     } else {
       cart[id] = (cart[id] || 0) + 1;
     }
@@ -469,16 +476,20 @@
     } catch (e) { if (!isAuto) showToast('取得に失敗しました（URLを確認してください）'); }
   }
 
-   function toggleQR() {
+  function toggleQR() {
     const area = document.getElementById('qr-area');
     if (area.style.display === 'block') { area.style.display = 'none'; return; }
     const url = localStorage.getItem(KEY_GAS);
     if (!url) { showToast('管理者設定でGASのURLを登録してください'); return; }
-    const inviteUrl = location.origin + location.pathname + '?api=' + encodeURIComponent(url);
+    const match = url.match(/\/s\/([^\/]+)\/exec/);
+    const inviteUrl = match
+      ? (location.origin + location.pathname + '?id=' + match.at(1))
+      : (location.origin + location.pathname + '?api=' + encodeURIComponent(url));
     const img = document.getElementById('qr-img');
     img.src = 'https://qrserver.com' + encodeURIComponent(inviteUrl);
     area.style.display = 'block';
   }
+
 
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
