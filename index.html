@@ -90,6 +90,36 @@
   .btn-del-row { background: #fee2e2; color: #b91c1c; }
   .qr-area { text-align: center; margin-top: 10px; display: none; }
   .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.92); color: #fff; padding: 14px 24px; border-radius: 10px; font-size: 16px; font-weight: bold; z-index: 200; display: none; text-align: center; }
+  /* タブレット（画面幅600px以上）向けの全体拡大設定 */
+  @media (min-width: 600px) {
+    .header { padding: 14px 20px; }
+    .header h1 { font-size: 20px; }
+    .btn-settings { font-size: 22px; padding: 8px 14px; }
+
+    .display-panel { padding: 14px 16px; }
+    .summary-label { font-size: 14px; }
+    .summary-val { font-size: 26px; }
+    .btn-ac { font-size: 18px; padding: 0 16px; }
+
+    .tile-container { padding: 18px 16px 110px; }
+    .tile-grid.cols-3 { gap: 14px; }
+    .tile-grid.cols-4 { gap: 12px; }
+    .tile-grid.cols-5 { gap: 10px; }
+
+    .cols-3 .tile-name { font-size: 24px; margin-bottom: 18px; }
+    .cols-3 .tile-price { font-size: 20px; }
+    .cols-4 .tile-name { font-size: 20px; margin-bottom: 14px; }
+    .cols-4 .tile-price { font-size: 17px; }
+    .cols-5 .tile-name { font-size: 17px; margin-bottom: 10px; }
+    .cols-5 .tile-price { font-size: 15px; }
+
+    .tile-badge { font-size: 16px; min-width: 32px; height: 32px; border-radius: 16px; top: -9px; right: -9px; }
+    .float-minus { width: 76px; height: 76px; font-size: 40px; }
+    .numpad-sheet { max-width: 560px; }
+    .numpad-display { font-size: 34px; }
+    .num-btn { padding: 18px; font-size: 24px; }
+  }
+
 </style>
 </head>
 <body>
