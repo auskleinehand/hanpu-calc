@@ -248,6 +248,7 @@
   }
 
   function formatYen(num) { return '¥' + Number(num).toLocaleString(); }
+
   function formatProductName(name) { return escapeHtml(name).replace(/\//g, '<br>'); }
 
   function showToast(msg) {
@@ -437,14 +438,21 @@
     if (!url) { showToast('先にGASのURLを保存してください'); return; }
     showToast('スプレッドシートへ送信中...');
     try {
-      await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(adminDraft) });
-      masterItems = JSON.parse(JSON.stringify(adminDraft));
-      localStorage.setItem(KEY_ITEMS, JSON.stringify(masterItems));
-      renderPersonalList(); showToast('スプレッドシートに反映しました！');
-    } catch (e) { showToast('送信エラーが発生しました'); }
+      const saveUrl = `${url}?action=save&data=${encodeURIComponent(JSON.stringify(adminDraft))}`;
+      const res = await fetch(saveUrl);
+      const result = await res.json();
+      if (result.status === 'ok') {
+        masterItems = JSON.parse(JSON.stringify(adminDraft));
+        localStorage.setItem(KEY_ITEMS, JSON.stringify(masterItems));
+        renderPersonalList();
+        showToast('スプレッドシートに反映しました！');
+      } else {
+        showToast('保存に失敗しました');
+      }
+    } catch (e) {
+      showToast('送信エラーが発生しました');
+    }
   }
-
-
 
   async function syncFromGAS(isAuto = false) {
     const url = localStorage.getItem(KEY_GAS);
@@ -470,6 +478,7 @@
     document.getElementById('qr-img').src = `https://qrserver.com{encodeURIComponent(inviteUrl)}`;
     area.style.display = 'block';
   }
+
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 </script>
