@@ -212,15 +212,13 @@
 
   window.onload = () => {
     const params = new URLSearchParams(location.search);
-    const idParam = params.get('id');
-    const apiParam = params.get('api');
+    const raw = params.get('id') || params.get('api');
     let autoSync = false;
-    if (idParam) {
-      localStorage.setItem(KEY_GAS, 'https://google.com' + idParam + '/exec');
-      history.replaceState(null, '', location.pathname);
-      autoSync = true;
-    } else if (apiParam) {
-      localStorage.setItem(KEY_GAS, apiParam);
+    if (raw) {
+      const cleanUrl = raw.startsWith('http')
+        ? raw.trim()
+        : 'https://google.com' + raw.trim() + '/exec';
+      localStorage.setItem(KEY_GAS, cleanUrl);
       history.replaceState(null, '', location.pathname);
       autoSync = true;
     }
@@ -229,6 +227,7 @@
     renderTiles();
     if (autoSync) syncFromGAS(true);
   };
+
 
   function loadLocalData() {
     try { masterItems = JSON.parse(localStorage.getItem(KEY_ITEMS)) || new Array(); } catch (e) { masterItems = new Array(); }
