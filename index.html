@@ -13,7 +13,7 @@
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f3f4f6; color: #1f2937; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
   .header { background: #1e293b; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
   .header h1 { margin: 0; font-size: 16px; }
-  .btn-settings { background: #475569; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 14px; }
+  .btn-settings { background: #475569; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 18px; line-height: 1; cursor: pointer; }
 
   .display-panel { background: #fff; padding: 10px; border-bottom: 2px solid #cbd5e1; }
   .summary-grid { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 6px; align-items: stretch; }
@@ -42,7 +42,6 @@
   .tile:active { transform: scale(0.95); }
   .tile.selected { border: 2.5px solid #2563eb; }
 
-  /* 文字サイズ拡大＆商品名と金額の間に1行余白 */
   .cols-3 .tile-name { font-size: 18px; margin-bottom: 14px; }
   .cols-3 .tile-price { font-size: 15px; }
   .cols-4 .tile-name { font-size: 15px; margin-bottom: 10px; }
@@ -109,9 +108,9 @@
 <body>
   <div class="header">
     <h1>頒布会計</h1>
-    <button class="btn-settings" onclick="openSettings()">⚙️ 設定</button>
+    <button class="btn-settings" onclick="openSettings()">⚙️</button>
   </div>
-  <div class="minus-banner">⚠️ マイナス適用中：引く商品を1つタップ（取消は「−」を再タップ）</div>
+  <div class="minus-banner">⚠️ マイナス適用中：引く商品を1つタップ</div>
   <div class="display-panel">
     <div class="summary-grid">
       <div class="summary-box">
@@ -119,7 +118,7 @@
         <div class="summary-val val-total" id="disp-total">¥0</div>
       </div>
       <div class="summary-box deposit-btn" onclick="openNumpad()">
-        <div class="summary-label">お預かり ✎</div>
+        <div class="summary-label">お預かり 🔢</div>
         <div class="summary-val val-deposit" id="disp-deposit">¥0</div>
       </div>
       <div class="change-wrap">
@@ -132,6 +131,7 @@
     </div>
   </div>
   <div class="tile-container"><div class="tile-grid cols-3" id="tile-grid"></div></div>
+  <div class="float-minus-wrap">
   <!-- お預かり金テンキーモーダル -->
   <div class="modal-overlay" id="numpad-modal">
     <div class="numpad-sheet">
@@ -161,7 +161,7 @@
     <div class="settings-modal">
       <div class="header">
         <h1>設定</h1>
-        <button class="btn-settings" style="background:#16a34a;" onclick="closeSettings()">完了して戻る</button>
+        <button class="btn-settings" style="background:#16a34a; font-size:14px; padding:6px 12px;" onclick="closeSettings()">完了して戻る</button>
       </div>
       <div class="tab-bar">
         <button class="tab-btn active" id="tab-personal" onclick="switchTab('personal')">個人設定（端末保存）</button>
@@ -394,11 +394,10 @@
 
   function submitDeposit() {
     const total = getTotal(), val = Number(numpadBuffer);
-if (val < total) { showToast('お預かり金が不足しています'); return; }
-depositAmount = val;
-closeNumpad(); updateSummary();
-}
-
+  if (val < total) { showToast('お預かり金が不足しています'); return; }
+  depositAmount = val;
+  closeNumpad(); updateSummary();
+  }
    function openSettings() {
     switchTab('personal');
     updateColSelectorUI();
@@ -431,7 +430,8 @@ closeNumpad(); updateSummary();
   }
 
   function updateColSelectorUI() {
-   .forEach(n => {
+    const colList =;
+    colList.forEach(n => {
       document.getElementById('col-' + n).classList.toggle('active', prefs.cols === n);
     });
   }
@@ -478,11 +478,11 @@ closeNumpad(); updateSummary();
     handle.addEventListener('touchmove', (e) => {
       if (dragSrcIdx === null) { clearTimeout(longPressTimer); return; }
       e.preventDefault();
-      const t = e.touches;
+      const t = e.touches[0];
       const target = document.elementFromPoint(t.clientX, t.clientY)?.closest('.edit-item');
       if (target && Number(target.dataset.index) !== dragSrcIdx) {
         const targetIdx = Number(target.dataset.index);
-        const moved = prefs.order.splice(dragSrcIdx, 1);
+        const moved = prefs.order.splice(dragSrcIdx, 1)[0];
         prefs.order.splice(targetIdx, 0, moved);
         savePrefs();
         dragSrcIdx = targetIdx;
@@ -616,4 +616,3 @@ closeNumpad(); updateSummary();
 </script>
 </body>
 </html>
-
