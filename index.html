@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#1e293b">
 <link rel="manifest" href="./manifest.json">
 <title>頒布会計</title>
+<script src="./qr.js"></script>
+
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f3f4f6; color: #1f2937; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
@@ -159,7 +161,7 @@
           </div>
           <div class="qr-area" id="qr-area">
             <div style="font-size:12px; color:#475569; margin-bottom:6px;">このQRをカメラで読むと自動連携されます</div>
-            <img id="qr-img" src="" width="220" height="220" style="background:#fff; padding:10px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.15);" alt="招待QR">
+            <div id="qr-box" style="display:inline-block; background:#fff; padding:6px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.15);"></div>
           </div>
         </div>
 
@@ -586,18 +588,20 @@
     container.appendChild(canvas);
   }
 
-  function toggleQR() {
-    const area = document.getElementById('qr-area');
-    if (area.style.display === 'block') { area.style.display = 'none'; return; }
-    const url = localStorage.getItem(KEY_GAS);
-    if (!url) { showToast('管理者設定でGASのURLを登録してください'); return; }
-    const match = url.match(/\/s\/([^\/]+)\/exec/);
-    const inviteUrl = match
-      ? (location.origin + location.pathname + '?id=' + match.at(1))
-      : (location.origin + location.pathname + '?api=' + encodeURIComponent(url));
-    document.getElementById('qr-img').src = 'https://quickchart.io' + encodeURIComponent(inviteUrl);
-    area.style.display = 'block';
-  }
+function toggleQR() {
+  const area = document.getElementById('qr-area');
+  if (area.style.display === 'block') { area.style.display = 'none'; return; }
+  const url = localStorage.getItem(KEY_GAS);
+  if (!url) { showToast('管理者設定でGASのURLを登録してください'); return; }
+  const match = url.match(/\/s\/([^\/]+)\/exec/);
+  const inviteUrl = match
+    ? (location.origin + location.pathname + '?id=' + match.at(1))
+    : (location.origin + location.pathname + '?api=' + encodeURIComponent(url));
+  const box = document.getElementById('qr-box');
+  box.innerHTML = '';
+  box.appendChild(createQRCanvas(inviteUrl, 220));
+  area.style.display = 'block';
+}
 
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
