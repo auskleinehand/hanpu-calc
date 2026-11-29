@@ -291,7 +291,7 @@
       syncFromGAS(isFirstInvite, true);
     }
 
-    // 30秒ごとに自動でスプレッドシートの変更（在庫切れなど）をチェック
+    // 30秒ごとに自動でスプレッドシートの変更（頒布終了れなど）をチェック
     setInterval(() => {
       if (document.visibilityState === 'visible' && localStorage.getItem(KEY_GAS)) {
         syncFromGAS(false, true);
@@ -353,7 +353,7 @@
     t.textContent = msg; t.style.display = 'block';
     setTimeout(() => { t.style.display = 'none'; }, 1600);
   }
-  // メイン画面の授与品タイルを描画する（在庫切れ時はグレー＋斜線＋操作無効）
+  // メイン画面の授与品タイルを描画する（頒布終了れ時はグレー＋斜線＋操作無効）
   function renderTiles() {
     const grid = document.getElementById('tile-grid');
     grid.className = 'tile-grid cols-' + prefs.cols;
@@ -364,7 +364,7 @@
       div.className = 'tile' + (count > 0 ? ' selected' : '') + (item.soldOut ? ' sold-out' : '');
       div.style.backgroundColor = item.color;
       if (!item.soldOut) div.onclick = () => onTileTap(item.id);
-      div.innerHTML = `${count > 0 ? `<div class="tile-badge">${count}</div>` : ''}<div class="tile-name">${formatProductName(item.name)}</div><div class="tile-price">${formatYen(item.price)}</div>${item.soldOut ? '<div class="sold-out-tag">在庫なし</div>' : ''}`;
+      div.innerHTML = `${count > 0 ? `<div class="tile-badge">${count}</div>` : ''}<div class="tile-name">${formatProductName(item.name)}</div><div class="tile-price">${formatYen(item.price)}</div>${item.soldOut ? '<div class="sold-out-tag">頒布終了</div>' : ''}`;
       grid.appendChild(div);
     });
     updateSummary();
@@ -546,7 +546,7 @@
       row.style.backgroundColor = item.color;
       row.dataset.index = idx;
       const dotsHtml = COLORS.map(c => `<div class="mini-dot ${item.color.toLowerCase() === c ? 'selected' : ''}" style="background:${c};" onclick="setItemColor('${item.id}','${c}')"></div>`).join('');
-      const soldLabel = item.soldOut ? ' <span style="color:#b45309; font-size:11px;">(在庫なし)</span>' : '';
+      const soldLabel = item.soldOut ? ' <span style="color:#b45309; font-size:11px;">(頒布終了)</span>' : '';
       row.innerHTML = `<div class="drag-handle">≡</div><div class="edit-info"><b>${escapeHtml(item.name)}</b>${soldLabel}<br><span style="font-size:12px;">${formatYen(item.price)}</span></div><div class="mini-palette">${dotsHtml}</div>`;
       attachTouchSort(row);
       list.appendChild(row);
@@ -591,7 +591,7 @@
     handle.addEventListener('touchcancel', endDrag);
   }
 
-  // 管理者設定：GAS URL保存・授与品の追加・編集・在庫切替・削除
+  // 管理者設定：GAS URL保存・授与品の追加・編集・頒布終了替・削除
   function saveGasUrl() { localStorage.setItem(KEY_GAS, document.getElementById('in-gas-url').value.trim()); showToast('連携URLを保存しました'); }
 
   function resetAdminForm() {
@@ -643,8 +643,8 @@
       const row = document.createElement('div');
       row.className = 'edit-item';
       const stockBtn = item.soldOut
-        ? `<button class="btn-sm btn-stock-off" onclick="toggleAdminSoldOut(${idx})">在庫切</button>`
-        : `<button class="btn-sm btn-stock-on" onclick="toggleAdminSoldOut(${idx})">在庫あり</button>`;
+        ? `<button class="btn-sm btn-stock-off" onclick="toggleAdminSoldOut(${idx})">頒布終了</button>`
+        : `<button class="btn-sm btn-stock-on" onclick="toggleAdminSoldOut(${idx})">頒布中</button>`;
       row.innerHTML = `<div class="edit-info" style="${item.soldOut ? 'opacity:0.5;' : ''}"><b>${escapeHtml(item.name)}</b><br><span style="font-size:13px;">${formatYen(item.price)}</span></div><div><button class="btn-sm btn-edit-row" onclick="startEditAdmin(${idx})">編集</button>${stockBtn}<button class="btn-sm btn-del-row" onclick="deleteAdminItem(${idx})">削除</button></div>`;
       list.appendChild(row);
     });
@@ -682,7 +682,7 @@
         const nextJson = JSON.stringify(data);
 
         if (prevJson !== nextJson) {
-          // 新しく在庫なしになった授与品を検出して通知する
+          // 新しく頒布終了になった授与品を検出して通知する
           const oldMap = new Map(masterItems.map(i => [i.id, i]));
           const newlySoldOut = data.filter(item => item.soldOut && (!oldMap.has(item.id) || !oldMap.get(item.id).soldOut));
 
@@ -697,7 +697,7 @@
           renderTiles();
 
           if (newlySoldOut.length > 0) {
-            showToast(`「${newlySoldOut[0].name.replace(/\//g, '')}」が在庫なしになりました`);
+            showToast(`「${newlySoldOut[0].name.replace(/\//g, '')}」が頒布終了になりました`);
           } else if (showInitialMsg) {
             showToast('連携完了！授与品を取得しました');
           } else if (!isSilent) {
