@@ -29,24 +29,22 @@
   .change-wrap { display: flex; gap: 6px; }
   .change-wrap .summary-box { flex: 1; }
   .btn-ac { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: bold; padding: 0 10px; display: flex; align-items: center; justify-content: center; }
-  .tile-container { flex: 1; overflow-y: auto; padding: 14px 12px 90px; }
+  .tile-container { flex: 1; overflow-y: auto; padding: 14px 12px 95px; }
   .tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .tile-grid.cols-3 { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .tile-grid.cols-4 { grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .tile-grid.cols-5 { grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .tile { aspect-ratio: 1 / 1; border: 1px solid #cbd5e1; border-radius: 12px; padding: 6px 4px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.06); display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+  .tile-grid.cols-6 { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .tile-grid.cols-7 { grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .tile { container-type: inline-size; aspect-ratio: 1 / 1; border: 1px solid #cbd5e1; border-radius: 12px; padding: 6px 4px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.06); display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
   .tile:active { transform: scale(0.95); }
   .tile.selected { border: 2.5px solid #2563eb; }
-  .cols-3 .tile-name { font-size: 18px; margin-bottom: 14px; }
-  .cols-3 .tile-price { font-size: 15px; }
-  .cols-4 .tile-name { font-size: 15px; margin-bottom: 10px; }
-  .cols-4 .tile-price { font-size: 13px; }
-  .cols-5 .tile-name { font-size: 13px; margin-bottom: 8px; }
-  .cols-5 .tile-price { font-size: 11px; }
-  .tile-name { font-weight: bold; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.2; }
-  .tile-price { color: #334155; font-weight: 600; }
+  .tile.sold-out { opacity: 0.65; pointer-events: none; background-color: #cbd5e1 !important; background-image: repeating-linear-gradient(-45deg, rgba(100,116,139,0.22), rgba(100,116,139,0.22) 8px, transparent 8px, transparent 16px) !important; }
+  .sold-out-tag { font-size: 11px; font-weight: bold; color: #fff; background: #475569; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
+  .tile-name { font-size: clamp(11px, 16cqi, 28px); margin-bottom: clamp(4px, 10cqi, 18px); font-weight: bold; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.2; }
+  .tile-price { font-size: clamp(10px, 13.5cqi, 22px); color: #334155; font-weight: 600; }
   .tile-badge { position: absolute; top: -7px; right: -7px; background: #2563eb; color: #fff; font-size: 13px; font-weight: bold; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.3); border: 2px solid #fff; z-index: 10; }
-  body.minus-mode .tile { border: 2.5px dashed #ef4444; background-image: repeating-linear-gradient(45deg, rgba(239,68,68,0.06), rgba(239,68,68,0.06) 10px, transparent 10px, transparent 20px); }
+  body.minus-mode .tile:not(.sold-out) { border: 2.5px dashed #ef4444; background-image: repeating-linear-gradient(45deg, rgba(239,68,68,0.06), rgba(239,68,68,0.06) 10px, transparent 10px, transparent 20px); }
   .minus-banner { display: none; background: #dc2626; color: #fff; text-align: center; font-size: 13px; font-weight: bold; padding: 6px; }
   body.minus-mode .minus-banner { display: block; }
   .float-minus-wrap { position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; z-index: 50; }
@@ -54,6 +52,10 @@
   .float-minus.active { background: #ef4444; color: #fff; transform: scale(1.1); box-shadow: 0 0 0 5px rgba(239,68,68,0.3); }
   .minus-label { font-size: 10px; font-weight: bold; background: #ef4444; color: #fff; padding: 2px 6px; border-radius: 8px; margin-top: 4px; display: none; }
   .float-minus.active + .minus-label { display: block; }
+  .float-plus-wrap { position: fixed; left: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; z-index: 50; }
+  .float-plus { width: 62px; height: 62px; border-radius: 50%; background: #fff; color: #2563eb; border: 3px solid #2563eb; font-size: 32px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); position: relative; }
+  .float-plus:active { transform: scale(0.95); background: #eff6ff; }
+  .plus-badge { position: absolute; top: -4px; right: -4px; background: #2563eb; color: #fff; font-size: 12px; font-weight: bold; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
   .action-btn { border: none; border-radius: 8px; font-size: 15px; font-weight: bold; padding: 12px 4px; }
   .btn-clear { background: #e2e8f0; color: #334155; }
   .btn-deposit { background: #2563eb; color: #fff; }
@@ -74,57 +76,56 @@
   .card-box { background: #fff; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 14px; }
   .form-row { display: flex; gap: 8px; margin-bottom: 8px; }
   .form-row input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; width: 100%; user-select: auto; -webkit-user-select: auto; }
-  .col-selector { display: flex; gap: 8px; }
-  .col-opt { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-weight: bold; text-align: center; }
+  .col-selector { display: flex; gap: 4px; }
+  .col-opt { flex: 1; padding: 8px 2px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-weight: bold; text-align: center; font-size: 14px; }
   .col-opt.active { background: #2563eb; color: #fff; border-color: #2563eb; }
   .edit-list { display: flex; flex-direction: column; gap: 8px; }
   .edit-item { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 8px; touch-action: pan-y; }
   .edit-item.dragging { opacity: 0.5; background: #dbeafe; border: 2px dashed #2563eb; }
   .drag-handle { font-size: 22px; color: #64748b; padding: 4px 10px; touch-action: none; }
   .edit-info { flex: 1; }
-  .mini-palette { display: flex; gap: 4px; flex-wrap: wrap; max-width: 136px; justify-content: flex-end; }
+  .mini-palette { display: flex; gap: 5px; flex-wrap: wrap; max-width: 140px; justify-content: flex-end; }
   .mini-dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #94a3b8; }
   .mini-dot.selected { border: 2.5px solid #0f172a; transform: scale(1.15); }
-  .btn-sm { padding: 6px 10px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; margin-left: 4px; }
+  .btn-sm { padding: 6px 8px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; margin-left: 4px; }
   .btn-edit-row { background: #e0f2fe; color: #0369a1; }
+  .btn-stock-on { background: #dcfce7; color: #15803d; }
+  .btn-stock-off { background: #fef3c7; color: #b45309; }
   .btn-del-row { background: #fee2e2; color: #b91c1c; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; }
+  .switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; border-radius: 26px; transition: .2s; }
+  .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: .2s; }
+  input:checked + .slider { background-color: #2563eb; }
+  input:checked + .slider:before { transform: translateX(22px); }
   .qr-area { text-align: center; margin-top: 10px; display: none; }
   .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.92); color: #fff; padding: 14px 24px; border-radius: 10px; font-size: 16px; font-weight: bold; z-index: 200; display: none; text-align: center; }
-  /* タブレット（画面幅600px以上）向けの全体拡大設定 */
   @media (min-width: 600px) {
     .header { padding: 14px 20px; }
     .header h1 { font-size: 20px; }
     .btn-settings { font-size: 22px; padding: 8px 14px; }
-
     .display-panel { padding: 14px 16px; }
     .summary-label { font-size: 14px; }
     .summary-val { font-size: 26px; }
     .btn-ac { font-size: 18px; padding: 0 16px; }
-
     .tile-container { padding: 18px 16px 110px; }
     .tile-grid.cols-3 { gap: 14px; }
     .tile-grid.cols-4 { gap: 12px; }
     .tile-grid.cols-5 { gap: 10px; }
-
-    .cols-3 .tile-name { font-size: 24px; margin-bottom: 18px; }
-    .cols-3 .tile-price { font-size: 20px; }
-    .cols-4 .tile-name { font-size: 20px; margin-bottom: 14px; }
-    .cols-4 .tile-price { font-size: 17px; }
-    .cols-5 .tile-name { font-size: 17px; margin-bottom: 10px; }
-    .cols-5 .tile-price { font-size: 15px; }
-
+    .tile-grid.cols-6 { gap: 8px; }
+    .tile-grid.cols-7 { gap: 8px; }
     .tile-badge { font-size: 16px; min-width: 32px; height: 32px; border-radius: 16px; top: -9px; right: -9px; }
-    .float-minus { width: 76px; height: 76px; font-size: 40px; }
+    .float-minus, .float-plus { width: 76px; height: 76px; font-size: 40px; }
     .numpad-sheet { max-width: 560px; }
     .numpad-display { font-size: 34px; }
     .num-btn { padding: 18px; font-size: 24px; }
   }
-
 </style>
 </head>
 <body>
-  <div class="header"><h1>頒布会計</h1><button class="btn-settings" onclick="openSettings()">⚙️</button></div>
-  <div class="minus-banner">⚠️ マイナス適用中：引く授与品を選択</div>
+  <div class="header"><h1>頒布会計</h1><button class="btn-settings" onclick="openSettings()">⚙</button></div>
+  <div class="minus-banner">⚠ マイナス適用中：引く授与品を選択</div>
   <div class="display-panel">
     <div class="summary-grid">
       <div class="summary-box"><div class="summary-label">初穂料（合計）</div><div class="summary-val val-total" id="disp-total">¥0</div></div>
@@ -133,13 +134,14 @@
     </div>
   </div>
   <div class="tile-container"><div class="tile-grid cols-3" id="tile-grid"></div></div>
+  <div class="float-plus-wrap"><button class="float-plus" onclick="openCustomNumpad()">＋<span class="plus-badge" id="custom-badge" style="display:none;">0</span></button></div>
   <div class="float-minus-wrap"><button class="float-minus" id="btn-minus" onclick="toggleMinus()">−</button><div class="minus-label">再度押して取消</div></div>
   <div class="toast" id="toast"></div>
 
-   <!-- お預かり金テンキーモーダル -->
+  <!-- お預かり金テンキーモーダル -->
   <div class="modal-overlay" id="numpad-modal">
     <div class="numpad-sheet">
-      <div style="font-size:14px; color:#64748b; margin-bottom:4px;">お預かり金額（初穂料: <span id="modal-total">¥0</span>）</div>
+      <div id="numpad-title" style="font-size:14px; color:#64748b; margin-bottom:4px;">お預かり金額（初穂料: <span id="modal-total">¥0</span>）</div>
       <div class="numpad-display" id="numpad-val">0</div>
       <div class="numpad-grid">
         <button class="num-btn" onclick="pressNum('7')">7</button>
@@ -159,8 +161,6 @@
       </div>
     </div>
   </div>
-
-  <!-- 設定画面モーダル -->
   <div class="modal-overlay" id="settings-modal">
     <div class="settings-modal">
       <div class="header">
@@ -180,6 +180,21 @@
             <div class="col-opt" id="col-3" onclick="setCols(3)">3列</div>
             <div class="col-opt" id="col-4" onclick="setCols(4)">4列</div>
             <div class="col-opt" id="col-5" onclick="setCols(5)">5列</div>
+            <div class="col-opt" id="col-6" onclick="setCols(6)">6列</div>
+            <div class="col-opt" id="col-7" onclick="setCols(7)">7列</div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:13px; font-weight:bold;">画面の自動消灯を無効にする</div>
+              <div style="font-size:11px; color:#64748b;">会計待ち中のスリープを防ぎます</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="chk-wakelock" onchange="toggleWakeLockSetting(this.checked)">
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
 
@@ -197,19 +212,18 @@
               <button class="action-btn btn-deposit" style="padding:7px 12px; font-size:12px; white-space:nowrap;" onclick="copyInviteUrl()">URLコピー</button>
             </div>
           </div>
-
         </div>
 
         <div style="font-size:12px; color:#64748b; margin-bottom:8px;">※ ≡ を長押しして上下にドラッグで並べ替え／丸タップで色変更</div>
         <div class="edit-list" id="personal-list"></div>
       </div>
 
-      <!-- 管理者設定タブ -->
-      <div class="settings-body" id="body-admin" style="display:none;">
+     <!-- 管理者設定タブ -->
+     <div class="settings-body" id="body-admin" style="display:none;">
         <div class="card-box">
           <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">GASWebAppURL</div>
           <div class="form-row" style="margin-bottom:0;">
-            <input type="text" id="in-gas-url" placeholder="https://google.com">
+            <input type="text" id="in-gas-url" placeholder="https://google.com...">
             <button class="action-btn btn-clear" style="padding:0 12px; font-size:13px;" onclick="saveGasUrl()">保存</button>
           </div>
         </div>
@@ -230,58 +244,98 @@
   </div>
 
  <script>
+  // ローカルストレージの保存キーとカラーパレット（全10色）
   const KEY_ITEMS = 'hanpu_items_v1';
   const KEY_PREFS = 'hanpu_prefs_v1';
   const KEY_GAS = 'hanpu_gas_url_v1';
-  const COLORS = new Array('#ffffff', '#ffe4e6', '#fef3c7', '#dcfce7', '#e0f2fe', '#f3e8ff', '#ffedd5', '#f1f5f9');
+  const COLORS = [
+    '#ffffff', '#ffe4e6', '#fef3c7', '#dcfce7', '#e0f2fe',
+    '#f3e8ff', '#ffedd5', '#f1f5f9', '#ecfccb', '#ccfbf1'
+  ];
 
-  let masterItems = new Array();
-  let prefs = { cols: 3, order: new Array(), colors: {} };
-  let displayList = new Array();
-  let cart = {}, minusMode = false, depositAmount = 0, numpadBuffer = "";
-  let adminDraft = new Array(), editingAdminIdx = -1;
+  // アプリ全体の状態管理用変数
+  let masterItems = [];
+  let prefs = { cols: 3, order: [], colors: {}, keepAwake: false };
+  let displayList = [];
+  let cart = {}, customExtras = [], minusMode = false, depositAmount = 0, numpadBuffer = "";
+  let numpadMode = 'deposit'; // 'deposit'（お預かり） or 'custom'（臨時追加）
+  let adminDraft = [], editingAdminIdx = -1;
+  let wakeLockObj = null;
 
+  // PWA用サービスワーカー登録
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
+  // アプリ起動時の初期化処理
   window.onload = () => {
     const params = new URLSearchParams(location.search);
     const raw = params.get('id') || params.get('api');
-    let autoSync = false;
+    let isFirstInvite = false;
     if (raw) {
-      const prefix = 'https://' + 'script.google.com' + '/macros/s/';
+      const prefix = 'https://' + '://google.com' + '/macros/s/';
       const cleanUrl = raw.startsWith('http')
         ? raw.trim()
         : prefix + raw.trim() + '/exec';
       localStorage.setItem(KEY_GAS, cleanUrl);
       history.replaceState(null, '', location.pathname);
-      autoSync = true;
+      isFirstInvite = true;
     }
     loadLocalData();
     buildDisplayList();
     renderTiles();
-    if (autoSync) syncFromGAS(true);
+    applyWakeLock();
+
+    // 起動時に裏側で最新データを確認（初回招待時のみ通知を出す）
+    if (localStorage.getItem(KEY_GAS)) {
+      syncFromGAS(isFirstInvite, true);
+    }
+
+    // 30秒ごとに自動でスプレッドシートの変更（在庫切れなど）をチェック
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && localStorage.getItem(KEY_GAS)) {
+        syncFromGAS(false, true);
+      }
+    }, 30000);
   };
 
+  // スマホのスリープ解除やアプリ切り替えで画面に戻った時の処理
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      applyWakeLock(); // 画面消灯無効を再適用
+      if (localStorage.getItem(KEY_GAS)) {
+        syncFromGAS(false, true); // 最新授与品を裏側でチェック
+      }
+    }
+  });
 
+  // 端末に保存された授与品データと個人設定を読み込む
   function loadLocalData() {
-    try { masterItems = JSON.parse(localStorage.getItem(KEY_ITEMS)) || new Array(); } catch (e) { masterItems = new Array(); }
+    try { masterItems = JSON.parse(localStorage.getItem(KEY_ITEMS)) || []; } catch (e) { masterItems = []; }
     if (masterItems.length === 0) {
-      masterItems = new Array({ id: 'item_1', name: 'お札', price: 1000 });
+      masterItems = [{ id: 'item_1', name: 'お札', price: 1000, soldOut: false }];
       localStorage.setItem(KEY_ITEMS, JSON.stringify(masterItems));
     }
     try {
       const p = JSON.parse(localStorage.getItem(KEY_PREFS));
-      if (p) prefs = { cols: p.cols || 3, order: p.order || new Array(), colors: p.colors || {} };
+      if (p) {
+        prefs = {
+          cols: p.cols || 3,
+          order: p.order || [],
+          colors: p.colors || {},
+          keepAwake: !!p.keepAwake
+        };
+      }
     } catch (e) {}
   }
 
+  // 個人設定を端末に保存する
   function savePrefs() { localStorage.setItem(KEY_PREFS, JSON.stringify(prefs)); }
 
+  // 個人設定の並び順・色を反映した表示用リストを作成する
   function buildDisplayList() {
-    const map = new Map(masterItems.map(item => new Array(item.id, item)));
-    const ordered = new Array();
+    const map = new Map(masterItems.map(item => [item.id, item]));
+    const ordered = [];
     prefs.order.forEach(id => {
       if (map.has(id)) { ordered.push(map.get(id)); map.delete(id); }
     });
@@ -291,15 +345,15 @@
     displayList = ordered.map(item => ({ ...item, color: prefs.colors[item.id] || '#ffffff' }));
   }
 
+  // 金額のカンマ区切り・改行整形・トースト通知表示
   function formatYen(num) { return '¥' + Number(num).toLocaleString(); }
   function formatProductName(name) { return escapeHtml(name).replace(/\//g, '<br>'); }
-
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.style.display = 'block';
     setTimeout(() => { t.style.display = 'none'; }, 1600);
   }
-
+  // メイン画面の授与品タイルを描画する（在庫切れ時はグレー＋斜線＋操作無効）
   function renderTiles() {
     const grid = document.getElementById('tile-grid');
     grid.className = 'tile-grid cols-' + prefs.cols;
@@ -307,15 +361,16 @@
     displayList.forEach(item => {
       const count = cart[item.id] || 0;
       const div = document.createElement('div');
-      div.className = 'tile' + (count > 0 ? ' selected' : '');
+      div.className = 'tile' + (count > 0 ? ' selected' : '') + (item.soldOut ? ' sold-out' : '');
       div.style.backgroundColor = item.color;
-      div.onclick = () => onTileTap(item.id);
-      div.innerHTML = `${count > 0 ? `<div class="tile-badge">${count}</div>` : ''}<div class="tile-name">${formatProductName(item.name)}</div><div class="tile-price">${formatYen(item.price)}</div>`;
+      if (!item.soldOut) div.onclick = () => onTileTap(item.id);
+      div.innerHTML = `${count > 0 ? `<div class="tile-badge">${count}</div>` : ''}<div class="tile-name">${formatProductName(item.name)}</div><div class="tile-price">${formatYen(item.price)}</div>${item.soldOut ? '<div class="sold-out-tag">在庫なし</div>' : ''}`;
       grid.appendChild(div);
     });
     updateSummary();
   }
 
+  // タイルをタップした時の加算・減算処理
   function onTileTap(id) {
     if (minusMode) {
       if (cart[id] && cart[id] > 0) {
@@ -328,22 +383,25 @@
     renderTiles();
   }
 
+  // 右下のマイナスモード切り替え
   function toggleMinus() { minusMode = !minusMode; updateMinusUI(); }
   function updateMinusUI() {
     document.body.classList.toggle('minus-mode', minusMode);
     document.getElementById('btn-minus').classList.toggle('active', minusMode);
   }
 
+  // 初穂料（合計）を計算する（タイル選択分 ＋ 臨時追加分）
   function getTotal() {
     let total = 0;
-    const map = new Map(masterItems.map(i => new Array(i.id, i.price)));
-    for (const entry of Object.entries(cart)) {
-      const id = entry.at(0), count = entry.at(1);
+    const map = new Map(masterItems.map(i => [i.id, i.price]));
+    for (const [id, count] of Object.entries(cart)) {
       if (map.has(id)) total += map.get(id) * count;
     }
+    customExtras.forEach(price => total += price);
     return total;
   }
 
+  // 上部の金額表示パネルと左下「＋」ボタンの件数バッジを更新する
   function updateSummary() {
     const total = getTotal();
     document.getElementById('disp-total').textContent = formatYen(total);
@@ -355,46 +413,114 @@
     } else {
       elChange.textContent = formatYen(0);
     }
+    const badge = document.getElementById('custom-badge');
+    if (customExtras.length > 0) {
+      badge.style.display = 'flex';
+      badge.textContent = customExtras.length;
+    } else {
+      badge.style.display = 'none';
+    }
   }
 
-  function allClear() { cart = {}; depositAmount = 0; minusMode = false; updateMinusUI(); renderTiles(); }
+  // AC（オールクリア）：選択・臨時追加・お預かり・マイナスモードをすべてリセット
+  function allClear() {
+    cart = {}; customExtras = []; depositAmount = 0; minusMode = false;
+    updateMinusUI(); renderTiles();
+  }
 
+  // お預かり金額入力用のテンキーを開く
   function openNumpad() {
     const total = getTotal();
     if (total === 0) { showToast('先に授与品を選択してください'); return; }
+    numpadMode = 'deposit';
     numpadBuffer = "";
-    document.getElementById('modal-total').textContent = formatYen(total);
+    document.getElementById('numpad-title').innerHTML = `お預かり金額（初穂料: <span id="modal-total">${formatYen(total)}</span>）`;
     document.getElementById('numpad-val').textContent = "0";
     document.getElementById('numpad-modal').classList.add('open');
   }
 
-  function closeNumpad() { document.getElementById('numpad-modal').classList.remove('open'); }
+  // 左下「＋」ボタン：臨時授与品の金額入力テンキーを開く（マイナスモード時は直近1件を取り消し）
+  function openCustomNumpad() {
+    if (minusMode) {
+      if (customExtras.length > 0) {
+        const removed = customExtras.pop();
+        showToast(`臨時追加（${formatYen(removed)}）を1件取り消しました`);
+        updateSummary();
+      } else {
+        showToast('臨時追加された項目はありません');
+      }
+      return;
+    }
+    numpadMode = 'custom';
+    numpadBuffer = "";
+    document.getElementById('numpad-title').textContent = '臨時授与品の初穂料を入力（合計に加算）';
+    document.getElementById('numpad-val').textContent = "0";
+    document.getElementById('numpad-modal').classList.add('open');
+  }
 
+  // テンキーを閉じる・数字ボタン押下・クリア・確定（計算）処理
+  function closeNumpad() { document.getElementById('numpad-modal').classList.remove('open'); }
   function pressNum(d) {
     if (numpadBuffer === "" && (d === "0" || d === "00")) return;
     if (numpadBuffer.length >= 7) return;
     numpadBuffer += d;
     document.getElementById('numpad-val').textContent = formatYen(Number(numpadBuffer));
   }
-
   function pressClear() { numpadBuffer = ""; document.getElementById('numpad-val').textContent = "0"; }
-
   function submitDeposit() {
-    const total = getTotal(), val = Number(numpadBuffer);
+    const val = Number(numpadBuffer);
+    if (numpadMode === 'custom') {
+      if (val <= 0) { showToast('金額を入力してください'); return; }
+      customExtras.push(val);
+      closeNumpad();
+      updateSummary();
+      showToast(`${formatYen(val)} を追加しました`);
+      return;
+    }
+    const total = getTotal();
     if (val < total) { showToast('お預かり金が不足しています'); return; }
-    depositAmount = val; closeNumpad(); updateSummary();
+    depositAmount = val;
+    closeNumpad();
+    updateSummary();
+  }
+  // 画面の自動消灯（スリープ）無効化の適用・切り替え
+  async function applyWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    if (prefs.keepAwake) {
+      try {
+        if (!wakeLockObj) wakeLockObj = await navigator.wakeLock.request('screen');
+      } catch (e) {}
+    } else {
+      if (wakeLockObj) { await wakeLockObj.release(); wakeLockObj = null; }
+    }
   }
 
-    function openSettings() {
-    switchTab('personal'); updateColSelectorUI(); renderPersonalList();
+  function toggleWakeLockSetting(checked) {
+    prefs.keepAwake = checked;
+    savePrefs();
+    applyWakeLock();
+    showToast(checked ? '画面の自動消灯を無効にしました' : '自動消灯を通常に戻しました');
+  }
+
+  // 設定モーダルを開く・閉じる・タブ切り替え
+  function openSettings() {
+    switchTab('personal');
+    updateColSelectorUI();
+    document.getElementById('chk-wakelock').checked = !!prefs.keepAwake;
+    renderPersonalList();
     document.getElementById('qr-area').style.display = 'none';
     document.getElementById('in-gas-url').value = localStorage.getItem(KEY_GAS) || '';
     adminDraft = JSON.parse(JSON.stringify(masterItems));
-    resetAdminForm(); renderAdminList();
+    resetAdminForm();
+    renderAdminList();
     document.getElementById('settings-modal').classList.add('open');
   }
 
-  function closeSettings() { buildDisplayList(); renderTiles(); document.getElementById('settings-modal').classList.remove('open'); }
+  function closeSettings() {
+    buildDisplayList();
+    renderTiles();
+    document.getElementById('settings-modal').classList.remove('open');
+  }
 
   function switchTab(tab) {
     document.getElementById('tab-personal').classList.toggle('active', tab === 'personal');
@@ -403,26 +529,33 @@
     document.getElementById('body-admin').style.display = tab === 'admin' ? 'block' : 'none';
   }
 
+  // タイルの横列数（3〜7列）の変更とUI反映
   function setCols(c) { prefs.cols = c; savePrefs(); updateColSelectorUI(); }
   function updateColSelectorUI() {
-    new Array(3, 4, 5).forEach(n => document.getElementById('col-' + n).classList.toggle('active', prefs.cols === n));
+    [3, 4, 5, 6, 7].forEach(n => document.getElementById('col-' + n)?.classList.toggle('active', prefs.cols === n));
   }
 
+  // 個人設定の授与品リスト描画（色変更パレット付き）
   function renderPersonalList() {
     buildDisplayList();
     const list = document.getElementById('personal-list');
     list.innerHTML = '';
     displayList.forEach((item, idx) => {
       const row = document.createElement('div');
-      row.className = 'edit-item'; row.style.backgroundColor = item.color; row.dataset.index = idx;
+      row.className = 'edit-item';
+      row.style.backgroundColor = item.color;
+      row.dataset.index = idx;
       const dotsHtml = COLORS.map(c => `<div class="mini-dot ${item.color.toLowerCase() === c ? 'selected' : ''}" style="background:${c};" onclick="setItemColor('${item.id}','${c}')"></div>`).join('');
-      row.innerHTML = `<div class="drag-handle">≡</div><div class="edit-info"><b>${escapeHtml(item.name)}</b><br><span style="font-size:12px;">${formatYen(item.price)}</span></div><div class="mini-palette">${dotsHtml}</div>`;
-      attachTouchSort(row); list.appendChild(row);
+      const soldLabel = item.soldOut ? ' <span style="color:#b45309; font-size:11px;">(在庫なし)</span>' : '';
+      row.innerHTML = `<div class="drag-handle">≡</div><div class="edit-info"><b>${escapeHtml(item.name)}</b>${soldLabel}<br><span style="font-size:12px;">${formatYen(item.price)}</span></div><div class="mini-palette">${dotsHtml}</div>`;
+      attachTouchSort(row);
+      list.appendChild(row);
     });
   }
 
   function setItemColor(id, color) { prefs.colors[id] = color; savePrefs(); renderPersonalList(); }
 
+  // ≡ ハンドルの長押し（0.6秒）による上下ドラッグ並べ替え処理（スクロール邪魔防止付き）
   let dragSrcIdx = null, longPressTimer = null, startY = 0;
   function attachTouchSort(el) {
     const handle = el.querySelector('.drag-handle');
@@ -454,44 +587,69 @@
       clearTimeout(longPressTimer); dragSrcIdx = null;
       document.querySelectorAll('.edit-item').forEach(i => i.classList.remove('dragging'));
     };
-    handle.addEventListener('touchend', endDrag); handle.addEventListener('touchcancel', endDrag);
+    handle.addEventListener('touchend', endDrag);
+    handle.addEventListener('touchcancel', endDrag);
   }
 
+  // 管理者設定：GAS URL保存・授与品の追加・編集・在庫切替・削除
   function saveGasUrl() { localStorage.setItem(KEY_GAS, document.getElementById('in-gas-url').value.trim()); showToast('連携URLを保存しました'); }
 
   function resetAdminForm() {
     editingAdminIdx = -1;
-    document.getElementById('in-name').value = ''; document.getElementById('in-price').value = '';
+    document.getElementById('in-name').value = '';
+    document.getElementById('in-price').value = '';
     document.getElementById('admin-form-title').textContent = '新規授与品の追加（全端末共通）';
     document.getElementById('btn-admin-submit').textContent = 'リストに追加';
   }
 
   function addOrUpdateAdminItem() {
-    const name = document.getElementById('in-name').value.trim(), price = Number(document.getElementById('in-price').value);
+    const name = document.getElementById('in-name').value.trim();
+    const price = Number(document.getElementById('in-price').value);
     if (!name || isNaN(price) || price < 0) { showToast('授与品名と金額を入力してください'); return; }
-    if (editingAdminIdx >= 0) { const t = adminDraft.at(editingAdminIdx); t.name = name; t.price = price; }
-    else { adminDraft.push({ id: 'item_' + Date.now(), name, price }); }
-    resetAdminForm(); renderAdminList();
+    if (editingAdminIdx >= 0) {
+      const t = adminDraft.at(editingAdminIdx);
+      t.name = name; t.price = price;
+    } else {
+      adminDraft.push({ id: 'item_' + Date.now(), name, price, soldOut: false });
+    }
+    resetAdminForm();
+    renderAdminList();
   }
 
   function startEditAdmin(idx) {
-    const item = adminDraft.at(idx); editingAdminIdx = idx;
-    document.getElementById('in-name').value = item.name; document.getElementById('in-price').value = item.price;
+    const item = adminDraft.at(idx);
+    editingAdminIdx = idx;
+    document.getElementById('in-name').value = item.name;
+    document.getElementById('in-price').value = item.price;
     document.getElementById('admin-form-title').textContent = '授与品の編集';
     document.getElementById('btn-admin-submit').textContent = 'リストを更新';
   }
 
-  function deleteAdminItem(idx) { adminDraft.splice(idx, 1); if (editingAdminIdx === idx) resetAdminForm(); renderAdminList(); }
+  function toggleAdminSoldOut(idx) {
+    adminDraft[idx].soldOut = !adminDraft[idx].soldOut;
+    renderAdminList();
+  }
+
+  function deleteAdminItem(idx) {
+    adminDraft.splice(idx, 1);
+    if (editingAdminIdx === idx) resetAdminForm();
+    renderAdminList();
+  }
 
   function renderAdminList() {
-    const list = document.getElementById('admin-list'); list.innerHTML = '';
+    const list = document.getElementById('admin-list');
+    list.innerHTML = '';
     adminDraft.forEach((item, idx) => {
-      const row = document.createElement('div'); row.className = 'edit-item';
-      row.innerHTML = `<div class="edit-info"><b>${escapeHtml(item.name)}</b><br><span style="font-size:13px;">${formatYen(item.price)}</span></div><div><button class="btn-sm btn-edit-row" onclick="startEditAdmin(${idx})">編集</button><button class="btn-sm btn-del-row" onclick="deleteAdminItem(${idx})">削除</button></div>`;
+      const row = document.createElement('div');
+      row.className = 'edit-item';
+      const stockBtn = item.soldOut
+        ? `<button class="btn-sm btn-stock-off" onclick="toggleAdminSoldOut(${idx})">在庫切</button>`
+        : `<button class="btn-sm btn-stock-on" onclick="toggleAdminSoldOut(${idx})">在庫あり</button>`;
+      row.innerHTML = `<div class="edit-info" style="${item.soldOut ? 'opacity:0.5;' : ''}"><b>${escapeHtml(item.name)}</b><br><span style="font-size:13px;">${formatYen(item.price)}</span></div><div><button class="btn-sm btn-edit-row" onclick="startEditAdmin(${idx})">編集</button>${stockBtn}<button class="btn-sm btn-del-row" onclick="deleteAdminItem(${idx})">削除</button></div>`;
       list.appendChild(row);
     });
   }
-
+  // スプレッドシート（GAS）へ管理者設定の授与品リストを送信・保存する
   async function pushToGAS() {
     const url = localStorage.getItem(KEY_GAS);
     if (!url) { showToast('先にGASのURLを保存してください'); return; }
@@ -511,129 +669,51 @@
     } catch (e) { showToast('送信エラーが発生しました'); }
   }
 
-  async function syncFromGAS(isAuto = false) {
+  // スプレッドシート（GAS）から最新データを取得（自動同期時は変更があった時のみ画面更新）
+  async function syncFromGAS(showInitialMsg = false, isSilent = false) {
     const url = localStorage.getItem(KEY_GAS);
-    if (!url) { if (!isAuto) showToast('連携URLが未設定です'); return; }
-    if (!isAuto) showToast('最新データを確認中...');
+    if (!url) { if (!isSilent) showToast('連携URLが未設定です'); return; }
+    if (!isSilent) showToast('最新データを確認中...');
     try {
-      const res = await fetch(url); const data = await res.json();
+      const res = await fetch(url);
+      const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
-        masterItems = data; localStorage.setItem(KEY_ITEMS, JSON.stringify(masterItems));
-        adminDraft = JSON.parse(JSON.stringify(masterItems));
-        renderAdminList(); renderPersonalList(); buildDisplayList(); renderTiles();
-        showToast(isAuto ? '連携完了！授与品を取得しました' : '最新授与品に更新しました');
-      }
-    } catch (e) { if (!isAuto) showToast('取得に失敗しました（URLを確認してください）'); }
-  }
+        const prevJson = JSON.stringify(masterItems);
+        const nextJson = JSON.stringify(data);
 
-    function drawQRCode(container, text) {
-    const UTF8 = new TextEncoder().encode(text);
-    const EXP = new Array(256), LOG = new Array(256);
-    for (let i = 0, x = 1; i < 256; i++) { EXP[i] = x; LOG[x] = i; x = (x << 1) ^ (x & 128 ? 285 : 0); }
-    const mul = (a, b) => (a && b) ? EXP[(LOG[a] + LOG[b]) % 255] : 0;
-    const polyMul = (p, q) => {
-      const r = new Array(p.length + q.length - 1).fill(0);
-      for (let i = 0; i < p.length; i++) for (let j = 0; j < q.length; j++) r[i + j] ^= mul(p.at(i), q.at(j));
-      return r;
-    };
-    const VERS = new Array(
-      null,
-      new Array(19, 7, 1), new Array(34, 10, 1), new Array(55, 15, 1), new Array(80, 20, 1),
-      new Array(108, 26, 1), new Array(68, 18, 2), new Array(78, 20, 2), new Array(97, 24, 2)
-    );
-    let ver = 1;
-    while (ver <= 8 && UTF8.length + 2 > VERS.at(ver).at(0) * VERS.at(ver).at(2)) ver++;
-    const info = VERS.at(ver), dc = info.at(0), ec = info.at(1), blocks = info.at(2);
-    const totalData = dc * blocks;
-    const bits = new Array();
-    const pushB = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
-    pushB(4, 4); pushB(UTF8.length, 8);
-    UTF8.forEach(b => pushB(b, 8));
-    pushB(0, 4);
-    while (bits.length % 8 !== 0) bits.push(0);
-    const bytes = new Array();
-    for (let i = 0; i < bits.length; i += 8) {
-      let b = 0;
-      for (let j = 0; j < 8; j++) b = (b << 1) | bits.at(i + j);
-      bytes.push(b);
-    }
-    while (bytes.length < totalData) bytes.push(bytes.length % 2 === totalData % 2 ? 236 : 17);
-    let gen = new Array(1);
-    for (let i = 0; i < ec; i++) gen = polyMul(gen, new Array(1, EXP[i]));
-    const dB = new Array(), eB = new Array();
-    for (let b = 0; b < blocks; b++) {
-      const chunk = bytes.slice(b * dc, (b + 1) * dc);
-      dB.push(chunk);
-      const msg = chunk.concat(new Array(ec).fill(0));
-      for (let i = 0; i < dc; i++) {
-        const c = msg.at(i);
-        if (c) for (let j = 0; j < gen.length; j++) msg[i + j] ^= mul(gen.at(j), c);
-      }
-      eB.push(msg.slice(dc));
-    }
-    const finalBytes = new Array();
-    for (let i = 0; i < dc; i++) for (let b = 0; b < blocks; b++) finalBytes.push(dB.at(b).at(i));
-    for (let i = 0; i < ec; i++) for (let b = 0; b < blocks; b++) finalBytes.push(eB.at(b).at(i));
+        if (prevJson !== nextJson) {
+          // 新しく在庫なしになった授与品を検出して通知する
+          const oldMap = new Map(masterItems.map(i => [i.id, i]));
+          const newlySoldOut = data.filter(item => item.soldOut && (!oldMap.has(item.id) || !oldMap.get(item.id).soldOut));
 
-    const size = ver * 4 + 17;
-    const grid = Array.from({ length: size }, () => new Array(size).fill(null));
-    const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
-    const setMod = (r, c, v) => { grid.at(r)[c] = v; fixed.at(r)[c] = true; };
-    const finder = (r, c) => {
-      for (let dr = -1; dr <= 7; dr++) for (let dc2 = -1; dc2 <= 7; dc2++) {
-        const nr = r + dr, nc = c + dc2;
-        if (nr >= 0 && nr < size && nc >= 0 && nc < size)
-          setMod(nr, nc, (dr >= 0 && dr <= 6 && dc2 >= 0 && dc2 <= 6 && (dr === 0 || dr === 6 || dc2 === 0 || dc2 === 6 || (dr >= 2 && dr <= 4 && dc2 >= 2 && dc2 <= 4))) ? 1 : 0);
-      }
-    };
-    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
-    if (ver >= 2) {
-      const p = size - 7;
-      for (let dr = -2; dr <= 2; dr++) for (let dc2 = -2; dc2 <= 2; dc2++)
-        setMod(p + dr, p + dc2, (Math.abs(dr) === 2 || Math.abs(dc2) === 2 || (dr === 0 && dc2 === 0)) ? 1 : 0);
-    }
-    for (let i = 8; i < size - 8; i++) { setMod(6, i, i % 2 === 0 ? 1 : 0); setMod(i, 6, i % 2 === 0 ? 1 : 0); }
-    setMod(size - 8, 8, 1);
-    const fmt = new Array(1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0);
-    const c1 = new Array(new Array(8,0),new Array(8,1),new Array(8,2),new Array(8,3),new Array(8,4),new Array(8,5),new Array(8,7),new Array(8,8),new Array(7,8),new Array(5,8),new Array(4,8),new Array(3,8),new Array(2,8),new Array(1,8),new Array(0,8));
-    const c2 = new Array(new Array(size-1,8),new Array(size-2,8),new Array(size-3,8),new Array(size-4,8),new Array(size-5,8),new Array(size-6,8),new Array(size-7,8),new Array(8,size-8),new Array(8,size-7),new Array(8,size-6),new Array(8,size-5),new Array(8,size-4),new Array(8,size-3),new Array(8,size-2),new Array(8,size-1));
-    for (let i = 0; i < 15; i++) {
-      setMod(c1.at(i).at(0), c1.at(i).at(1), fmt.at(i));
-      setMod(c2.at(i).at(0), c2.at(i).at(1), fmt.at(i));
-    }
-
-    const allBits = new Array();
-    finalBytes.forEach(b => { for (let i = 7; i >= 0; i--) allBits.push((b >> i) & 1); });
-    let bi = 0, up = true;
-    for (let col = size - 1; col > 0; col -= 2) {
-      if (col === 6) col--;
-      for (let i = 0; i < size; i++) {
-        const r = up ? size - 1 - i : i;
-        for (let dx = 0; dx < 2; dx++) {
-          const c = col - dx;
-          if (!fixed.at(r).at(c)) {
-            const bit = bi < allBits.length ? allBits.at(bi++) : 0;
-            grid.at(r)[c] = ((r + c) % 2 === 0) ? (bit ^ 1) : bit;
+          masterItems = data;
+          localStorage.setItem(KEY_ITEMS, nextJson);
+          if (!document.getElementById('settings-modal').classList.contains('open')) {
+            adminDraft = JSON.parse(nextJson);
           }
+          renderAdminList();
+          renderPersonalList();
+          buildDisplayList();
+          renderTiles();
+
+          if (newlySoldOut.length > 0) {
+            showToast(`「${newlySoldOut[0].name.replace(/\//g, '')}」が在庫なしになりました`);
+          } else if (showInitialMsg) {
+            showToast('連携完了！授与品を取得しました');
+          } else if (!isSilent) {
+            showToast('最新授与品に更新しました');
+          }
+        } else {
+          if (showInitialMsg) showToast('連携完了！授与品を取得しました');
+          else if (!isSilent) showToast('すでに最新の状態です');
         }
       }
-      up = !up;
+    } catch (e) {
+      if (!isSilent) showToast('取得に失敗しました（URLを確認してください）');
     }
-
-    const scale = Math.floor(200 / size);
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size * scale;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#000000';
-    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
-      if (grid.at(r).at(c)) ctx.fillRect(c * scale, r * scale, scale, scale);
-    }
-    container.innerHTML = '';
-    container.appendChild(canvas);
   }
 
+  // 招待用URLの生成・QRエリア開閉・URLコピー処理
   function getInviteUrl() {
     const url = localStorage.getItem(KEY_GAS) || '';
     const match = url.match(/\/s\/([^\/]+)\/exec/);
@@ -661,9 +741,10 @@
     }
   }
 
-
-  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+  // HTMLエスケープ処理（XSS防止）
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
 </script>
 </body>
 </html>
-
