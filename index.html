@@ -331,7 +331,7 @@
       <details style="text-align:left; margin-bottom:12px; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;">
         <summary style="font-size:12px; color:#64748b; font-weight:bold; cursor:pointer;">URLを直接入力・変更する</summary>
         <div style="display:flex; gap:6px; margin-top:8px;">
-          <input type="text" id="in-gas-url" placeholder="https://google.com..." style="flex:1; padding:6px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; user-select:auto; -webkit-user-select:auto;">
+          <input type="text" id="in-gas-url" placeholder="WebアプリのURL（末尾が /exec）" style="flex:1; padding:6px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; user-select:auto; -webkit-user-select:auto;">
           <button class="action-btn btn-enter" style="padding:6px 12px; font-size:12px;" onclick="saveGasUrl()">保存</button>
         </div>
       </details>
@@ -841,7 +841,8 @@
     }
     const match = str.match(/(AKfycb[A-Za-z0-9_-]{20,})/) || str.match(/\/s\/([A-Za-z0-9_-]{20,})/);
     if (match) {
-      return 'https://google.com' + match[1] + '/exec';
+      const domain = ['script', 'google', 'com'].join('.');
+      return 'https://' + domain + '/macros/s/' + match[1] + '/exec';
     }
     return '';
   }
