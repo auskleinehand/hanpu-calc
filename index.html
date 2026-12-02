@@ -830,10 +830,15 @@
   // 3. データ連携・招待モーダル（初回自動起動 / カメラ読取 / 親機QR動的生成 / URL手入力）
   let qrStream = null, qrScanTimer = null;
   function getInviteUrl() {
-    return localStorage.getItem(KEY_GAS) || '';
+    let url = localStorage.getItem(KEY_GAS) || '';
+    if (url.startsWith('https://google.com')) {
+      url = url.replace('https://google.com', 'https://google.com');
+      localStorage.setItem(KEY_GAS, url);
+    }
+    return url;
   }
 
-  function openLinkModal(isInitialBoot = false, isInitialDataWarn = false) {
+    function openLinkModal(isInitialBoot = false, isInitialDataWarn = false) {
     document.getElementById('scanner-box').style.display = 'none';
     document.getElementById('btn-start-scan').style.display = 'block';
     const currentGas = localStorage.getItem(KEY_GAS) || '';
@@ -897,15 +902,21 @@
       if (code && code.data) {
         const text = code.data.trim();
         let cleanUrl = '';
-        try {
-          const u = new URL(text);
-          const raw = u.searchParams.get('id') || u.searchParams.get('api');
-          if (raw) {
-            cleanUrl = raw.startsWith('http') ? raw.trim() : 'https://google.com' + raw.trim() + '/exec';
-          } else if (text.startsWith('https://google.com')) {
-            cleanUrl = text;
-          }
-        } catch (e) {}
+
+        // 1. URLパラメータ（?id= や ?api=）が含まれる場合
+        if (text.includes('?id=') || text.includes('&id=') || text.includes('?api=') || text.includes('&api=')) {
+          try {
+            const u = new URL(text);
+            const raw = u.searchParams.get('id') || u.searchParams.get('api');
+            if (raw) {
+              cleanUrl = raw.startsWith('http') ? raw.trim() : 'https://google.com' + raw.trim() + '/exec';
+            }
+          } catch (e) {}
+        }
+        // 2. GASのURL（/macros/s/ を含む）が直接入っている場合
+        else if (text.includes('/macros/s/')) {
+          cleanUrl = text.replace(/^https?:\/\/(script\.)?google\.com\/macros\/s\//, 'https://google.com');
+        }
 
         if (cleanUrl) {
           if (navigator.vibrate) navigator.vibrate(50);
@@ -914,12 +925,13 @@
           syncFromGAS(true, false);
           return;
         } else {
-          showToast('別のQRコードです（連携用QRをかざしてください）');
+          showToast('対象外のQR: ' + text.slice(0, 25));
         }
       }
     }
     qrScanTimer = requestAnimationFrame(scanQrFrame);
   }
+
   function saveGasUrl() {
     const val = document.getElementById('in-gas-url').value.trim();
     if (!val) return;
