@@ -826,11 +826,7 @@
   // 3. データ連携・招待モーダル（初回自動起動 / カメラ読取 / 親機QR動的生成 / URL手入力）
   let qrStream = null, qrScanTimer = null;
   function getInviteUrl() {
-    const url = localStorage.getItem(KEY_GAS) || '';
-    const match = url.match(/\/s\/([^\/]+)\/exec/);
-    if (match) return location.origin + location.pathname + '?id=' + match.at(1);
-    if (url) return location.origin + location.pathname + '?api=' + encodeURIComponent(url);
-    return '';
+    return localStorage.getItem(KEY_GAS) || '';
   }
 
   function openLinkModal(isInitialBoot = false) {
