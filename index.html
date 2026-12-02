@@ -379,12 +379,11 @@
   // アプリ起動時の初期化処理
   window.onload = () => {
     const params = new URLSearchParams(location.search);
-    const raw = params.get('id') || params.get('api');
+    const raw = params.get('id') || params.get('api') || '';
     let isFirstInvite = false;
-    if (raw) {
-      const prefix = 'https://google.com';
-      const cleanUrl = raw.startsWith('http') ? raw.trim() : prefix + raw.trim() + '/exec';
-      localStorage.setItem(KEY_GAS, cleanUrl);
+    const initialGas = buildValidGasUrl(raw);
+    if (initialGas) {
+      localStorage.setItem(KEY_GAS, initialGas);
       history.replaceState(null, '', location.pathname);
       isFirstInvite = true;
     }
@@ -827,21 +826,36 @@
     document.getElementById('app-url-modal').classList.add('open');
   }
 
-  // 3. データ連携・招待モーダル（初回自動起動 / カメラ読取 / 親機QR動的生成 / URL手入力）
+  // 3. データ連携・招待モーダル（初回自動起動 / カメラ読取 / 親機QR生成 / URL手入力）
   let qrStream = null, qrScanTimer = null;
-  function getInviteUrl() {
-    let url = localStorage.getItem(KEY_GAS) || '';
-    if (url.startsWith('https://google.com')) {
-      url = url.replace('https://google.com', 'https://google.com');
-      localStorage.setItem(KEY_GAS, url);
+
+  // どんな文字列（URL・ID・パラメータ付き）からでも正しいGASのWebアプリURLだけを安全に取り出す
+  function buildValidGasUrl(input) {
+    if (!input) return '';
+    let str = String(input).trim();
+    if (str.includes('id=') || str.includes('api=')) {
+      try {
+        const u = new URL(str);
+        str = u.searchParams.get('id') || u.searchParams.get('api') || str;
+      } catch (e) {}
     }
-    return url;
+    const match = str.match(/(AKfycb[A-Za-z0-9_-]{20,})/) || str.match(/\/s\/([A-Za-z0-9_-]{20,})/);
+    if (match) {
+      return 'https://google.com' + match[1] + '/exec';
+    }
+    return '';
   }
 
-    function openLinkModal(isInitialBoot = false, isInitialDataWarn = false) {
+  function getInviteUrl() {
+    const valid = buildValidGasUrl(localStorage.getItem(KEY_GAS));
+    if (valid) localStorage.setItem(KEY_GAS, valid);
+    return valid;
+  }
+
+  function openLinkModal(isInitialBoot = false, isInitialDataWarn = false) {
     document.getElementById('scanner-box').style.display = 'none';
     document.getElementById('btn-start-scan').style.display = 'block';
-    const currentGas = localStorage.getItem(KEY_GAS) || '';
+    const currentGas = getInviteUrl();
     document.getElementById('in-gas-url').value = currentGas;
 
     if (isInitialDataWarn) {
@@ -857,11 +871,10 @@
 
     const inviteSec = document.getElementById('invite-qr-section');
     if (currentGas && typeof QRCode !== 'undefined') {
-      const inviteUrl = getInviteUrl();
-      document.getElementById('invite-url-text').value = inviteUrl;
+      document.getElementById('invite-url-text').value = currentGas;
       const box = document.getElementById('invite-qr-box');
       box.innerHTML = '';
-      new QRCode(box, { text: inviteUrl, width: 180, height: 180 });
+      new QRCode(box, { text: currentGas, width: 180, height: 180 });
       inviteSec.style.display = 'block';
     } else {
       inviteSec.style.display = 'none';
@@ -900,32 +913,15 @@
       const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
 
       if (code && code.data) {
-        const text = code.data.trim();
-        let cleanUrl = '';
-
-        // 1. URLパラメータ（?id= や ?api=）が含まれる場合
-        if (text.includes('?id=') || text.includes('&id=') || text.includes('?api=') || text.includes('&api=')) {
-          try {
-            const u = new URL(text);
-            const raw = u.searchParams.get('id') || u.searchParams.get('api');
-            if (raw) {
-              cleanUrl = raw.startsWith('http') ? raw.trim() : 'https://google.com' + raw.trim() + '/exec';
-            }
-          } catch (e) {}
-        }
-        // 2. GASのURL（/macros/s/ を含む）が直接入っている場合
-        else if (text.includes('/macros/s/')) {
-          cleanUrl = text.replace(/^https?:\/\/(script\.)?google\.com\/macros\/s\//, 'https://google.com');
-        }
-
-        if (cleanUrl) {
+        const validUrl = buildValidGasUrl(code.data);
+        if (validUrl) {
           if (navigator.vibrate) navigator.vibrate(50);
-          localStorage.setItem(KEY_GAS, cleanUrl);
+          localStorage.setItem(KEY_GAS, validUrl);
           closeLinkModal();
           syncFromGAS(true, false);
           return;
         } else {
-          showToast('対象外のQR: ' + text.slice(0, 25));
+          showToast('連携用のQRコードではありません');
         }
       }
     }
@@ -933,13 +929,19 @@
   }
 
   function saveGasUrl() {
-    const val = document.getElementById('in-gas-url').value.trim();
-    if (!val) return;
-    localStorage.setItem(KEY_GAS, val);
+    const val = document.getElementById('in-gas-url').value;
+    const validUrl = buildValidGasUrl(val);
+    if (!validUrl) {
+      showToast('正しいGASのURLを入力してください');
+      return;
+    }
+    localStorage.setItem(KEY_GAS, validUrl);
     closeLinkModal();
     syncFromGAS(true, false);
   }
 
+
+    
   function copyText(inputId, msg) {
     const el = document.getElementById(inputId);
     if (!el.value) return;
