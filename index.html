@@ -863,12 +863,28 @@
     }
     document.getElementById('link-modal').classList.add('open');
   }
+  function closeLinkModal() {
+    if (qrScanTimer) { cancelAnimationFrame(qrScanTimer); qrScanTimer = null; }
+    if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+    document.getElementById('link-modal').classList.remove('open');
+  }
+
+  async function startQrScanner() {
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const video = document.getElementById('qr-video');
+      video.srcObject = qrStream;
+      await video.play();
+      document.getElementById('scanner-box').style.display = 'block';
+      document.getElementById('btn-start-scan').style.display = 'none';
+      scanQrFrame();
+    } catch (e) { showToast('カメラを起動できませんでした（権限を確認してください）'); }
+  }
 
   function scanQrFrame() {
     const video = document.getElementById('qr-video');
     if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0 && typeof jsQR !== 'undefined') {
       const canvas = document.getElementById('qr-canvas');
-      // スマホの高解像度映像を幅400pxに縮小して解析し、読み取り速度を大幅アップ
       const scale = Math.min(1, 400 / video.videoWidth);
       canvas.width = Math.floor(video.videoWidth * scale);
       canvas.height = Math.floor(video.videoHeight * scale);
@@ -904,7 +920,6 @@
     }
     qrScanTimer = requestAnimationFrame(scanQrFrame);
   }
-
   function saveGasUrl() {
     const val = document.getElementById('in-gas-url').value.trim();
     if (!val) return;
