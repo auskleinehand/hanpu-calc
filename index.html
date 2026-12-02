@@ -1,36 +1,63 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1e293b">
 <link rel="manifest" href="./manifest.json">
 <title>頒布会計</title>
-<script src="./qr.js"></script>
+<script src="https://jsdelivr.net"></script>
+<script src="https://jsdelivr.net"></script>
 
 <style>
+  :root {
+    /* ▼ ここの色セットを変えるだけでアプリ全体の配色がすべて変わります */
+    --bg-body: #f3f4f6;            /* 全体の背景色 */
+    --bg-header: #1e293b;          /* 上部ヘッダー背景色 */
+    --text-header: #ffffff;        /* 上部ヘッダー文字色 */
+    --bg-header-btn: #475569;      /* ヘッダー内の設定ボタン色 */
+    --color-primary: #2563eb;      /* メイン色（お預かり・保存・選択枠） */
+    --color-primary-bg: #eff6ff;   /* メイン色の薄い背景 */
+    --color-primary-bd: #93c5fd;   /* メイン色の薄い枠線 */
+    --color-success: #16a34a;      /* 完了・確定ボタン色（緑系） */
+    --color-danger: #dc2626;       /* マイナス・お戻し・警告色（赤系） */
+    --color-danger-vivid: #ef4444; /* マイナスフロートボタン色 */
+    --color-sub-btn: #e2e8f0;      /* サブボタン背景色（AC・閉じる等） */
+    --text-sub-btn: #334155;       /* サブボタン文字色 */
+  }
+
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f3f4f6; color: #1f2937; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-  .header { background: #1e293b; color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-body); color: #1f2937; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+
+  /* ブラウザ閲覧時のアプリ化案内バナー */
+  .install-banner { display: none; background: var(--color-primary); color: #fff; padding: 8px 12px; font-size: 12px; align-items: center; justify-content: space-between; gap: 8px; }
+  .install-banner.show { display: flex; }
+  .install-btn { background: #fff; color: var(--color-primary); border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+
+  .header { background: var(--bg-header); color: var(--text-header); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
   .header h1 { margin: 0; font-size: 16px; }
-  .btn-settings { background: #475569; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 18px; line-height: 1; }
+  .btn-settings { background: var(--bg-header-btn); color: var(--text-header); border: none; padding: 6px 10px; border-radius: 6px; font-size: 18px; line-height: 1; }
+
   .display-panel { background: #fff; padding: 10px; border-bottom: 2px solid #cbd5e1; }
   .summary-grid { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 6px; align-items: stretch; }
   .summary-box { background: #f8fafc; padding: 6px 8px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: center; text-align: right; }
-  .summary-box.deposit-btn { border: 1.5px solid #93c5fd; background: #eff6ff; }
+  .summary-box.deposit-btn { border: 1.5px solid var(--color-primary-bd); background: var(--color-primary-bg); }
   .summary-label { font-size: 11px; color: #64748b; text-align: left; }
-  .deposit-btn .summary-label { color: #2563eb; font-weight: bold; }
+  .deposit-btn .summary-label { color: var(--color-primary); font-weight: bold; }
   .summary-val { font-size: 18px; font-weight: bold; font-variant-numeric: tabular-nums; margin-top: 2px; }
   .val-total { color: #0f172a; }
-  .val-deposit { color: #2563eb; }
-  .val-change { color: #dc2626; }
+  .val-deposit { color: var(--color-primary); }
+  .val-change { color: var(--color-danger); }
   .change-wrap { display: flex; gap: 6px; }
   .change-wrap .summary-box { flex: 1; }
-  .btn-ac { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: bold; padding: 0 10px; display: flex; align-items: center; justify-content: center; }
+  .btn-ac { background: var(--color-sub-btn); color: var(--text-sub-btn); border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: bold; padding: 0 10px; display: flex; align-items: center; justify-content: center; }
+
+  /* タイル一覧エリア（3〜7列・サイズ連動文字調整） */
   .tile-container { flex: 1; overflow-y: auto; padding: 14px 12px 95px; }
-  .tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tile-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .tile-grid.cols-3 { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .tile-grid.cols-4 { grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .tile-grid.cols-5 { grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -38,38 +65,48 @@
   .tile-grid.cols-7 { grid-template-columns: repeat(7, 1fr); gap: 5px; }
   .tile { container-type: inline-size; aspect-ratio: 1 / 1; border: 1px solid #cbd5e1; border-radius: 12px; padding: 6px 4px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.06); display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
   .tile:active { transform: scale(0.95); }
-  .tile.selected { border: 2.5px solid #2563eb; }
+  .tile.selected { border: 2.5px solid var(--color-primary); }
   .tile.sold-out { opacity: 0.65; pointer-events: none; background-color: #cbd5e1 !important; background-image: repeating-linear-gradient(-45deg, rgba(100,116,139,0.22), rgba(100,116,139,0.22) 8px, transparent 8px, transparent 16px) !important; }
   .sold-out-tag { font-size: 11px; font-weight: bold; color: #fff; background: #475569; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
   .tile-name { font-size: clamp(11px, 16cqi, 28px); margin-bottom: clamp(4px, 10cqi, 18px); font-weight: bold; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.2; }
   .tile-price { font-size: clamp(10px, 13.5cqi, 22px); color: #334155; font-weight: 600; }
-  .tile-badge { position: absolute; top: -10px; right: -10px; background: #2563eb; color: #fff; font-size: 20px; font-weight: bold; min-width: 38px; height: 38px; padding: 0 6px; border-radius: 19px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.35); border: 2.5px solid #fff; z-index: 10; }
-  body.minus-mode .tile:not(.sold-out) { border: 2.5px dashed #ef4444; background-image: repeating-linear-gradient(45deg, rgba(239,68,68,0.06), rgba(239,68,68,0.06) 10px, transparent 10px, transparent 20px); }
-  .minus-banner { display: none; background: #dc2626; color: #fff; text-align: center; font-size: 13px; font-weight: bold; padding: 6px; }
+  .tile-badge { position: absolute; top: -10px; right: -10px; background: var(--color-primary); color: #fff; font-size: 20px; font-weight: bold; min-width: 38px; height: 38px; padding: 0 6px; border-radius: 19px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.35); border: 2.5px solid #fff; z-index: 10; }
+
+   /* マイナス適用モード・フロートボタン */
+  body.minus-mode .tile:not(.sold-out) { border: 2.5px dashed var(--color-danger-vivid); background-image: repeating-linear-gradient(45deg, rgba(239,68,68,0.06), rgba(239,68,68,0.06) 10px, transparent 10px, transparent 20px); }
+  .minus-banner { display: none; background: var(--color-danger); color: #fff; text-align: center; font-size: 13px; font-weight: bold; padding: 6px; }
   body.minus-mode .minus-banner { display: block; }
   .float-minus-wrap { position: fixed; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; z-index: 50; }
-  .float-minus { width: 62px; height: 62px; border-radius: 50%; background: #fff; color: #ef4444; border: 3px solid #ef4444; font-size: 32px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
-  .float-minus.active { background: #ef4444; color: #fff; transform: scale(1.1); box-shadow: 0 0 0 5px rgba(239,68,68,0.3); }
-  .minus-label { font-size: 10px; font-weight: bold; background: #ef4444; color: #fff; padding: 2px 6px; border-radius: 8px; margin-top: 4px; display: none; }
+  .float-minus { width: 62px; height: 62px; border-radius: 50%; background: #fff; color: var(--color-danger-vivid); border: 3px solid var(--color-danger-vivid); font-size: 32px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+  .float-minus.active { background: var(--color-danger-vivid); color: #fff; transform: scale(1.1); box-shadow: 0 0 0 5px rgba(239,68,68,0.3); }
+  .minus-label { font-size: 10px; font-weight: bold; background: var(--color-danger-vivid); color: #fff; padding: 2px 6px; border-radius: 8px; margin-top: 4px; display: none; }
   .float-minus.active + .minus-label { display: block; }
+
   .float-plus-wrap { position: fixed; left: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; z-index: 50; }
-  .float-plus { width: 62px; height: 62px; border-radius: 50%; background: #fff; color: #2563eb; border: 3px solid #2563eb; font-size: 32px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); position: relative; }
-  .float-plus:active { transform: scale(0.95); background: #eff6ff; }
-  .plus-badge { position: absolute; top: -6px; right: -6px; background: #2563eb; color: #fff; font-size: 16px; font-weight: bold; min-width: 30px; height: 30px; padding: 0 5px; border-radius: 15px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+  .float-plus { width: 62px; height: 62px; border-radius: 50%; background: #fff; color: var(--color-primary); border: 3px solid var(--color-primary); font-size: 32px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); position: relative; }
+  .float-plus:active { transform: scale(0.95); background: var(--color-primary-bg); }
+  .plus-badge { position: absolute; top: -6px; right: -6px; background: var(--color-primary); color: #fff; font-size: 16px; font-weight: bold; min-width: 30px; height: 30px; padding: 0 5px; border-radius: 15px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+
+  /* 汎用ボタン・モーダル・設定画面 */
   .action-btn { border: none; border-radius: 8px; font-size: 15px; font-weight: bold; padding: 12px 4px; }
-  .btn-clear { background: #e2e8f0; color: #334155; }
-  .btn-deposit { background: #2563eb; color: #fff; }
-  .btn-enter { background: #16a34a; color: #fff; }
+  .btn-clear { background: var(--color-sub-btn); color: var(--text-sub-btn); }
+  .btn-deposit { background: var(--color-primary); color: #fff; }
+  .btn-enter { background: var(--color-success); color: #fff; }
   .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: flex-end; justify-content: center; }
   .modal-overlay.open { display: flex; }
+  .modal-overlay.center { align-items: center; padding: 16px; z-index: 150; }
+  .center-card { background: #fff; width: 100%; max-width: 360px; border-radius: 14px; padding: 18px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+  .qr-box { display: flex; justify-content: center; align-items: center; background: #fff; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; margin: 10px auto; width: fit-content; min-width: 204px; min-height: 204px; }
+
   .numpad-sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
   .numpad-display { background: #f1f5f9; padding: 12px; border-radius: 8px; text-align: right; font-size: 28px; font-weight: bold; margin-bottom: 12px; border: 1px solid #cbd5e1; }
   .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .num-btn { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; font-size: 20px; font-weight: bold; }
-  .num-btn.enter { background: #16a34a; color: #fff; border: none; }
+  .num-btn.enter { background: var(--color-success); color: #fff; border: none; }
   .num-btn.cancel { background: #64748b; color: #fff; border: none; font-size: 16px; }
+
   .settings-modal { background: #f8fafc; width: 100%; height: 100%; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
-  .tab-bar { display: flex; background: #e2e8f0; padding: 4px; gap: 4px; }
+  .tab-bar { display: flex; background: var(--color-sub-btn); padding: 4px; gap: 4px; }
   .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; background: transparent; color: #475569; }
   .tab-btn.active { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
   .settings-body { flex: 1; overflow-y: auto; padding: 14px; padding-bottom: 50px; }
@@ -78,10 +115,11 @@
   .form-row input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; width: 100%; user-select: auto; -webkit-user-select: auto; }
   .col-selector { display: flex; gap: 4px; }
   .col-opt { flex: 1; padding: 8px 2px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-weight: bold; text-align: center; font-size: 14px; }
-  .col-opt.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .col-opt.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+
   .edit-list { display: flex; flex-direction: column; gap: 8px; }
   .edit-item { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 8px; touch-action: pan-y; }
-  .edit-item.dragging { opacity: 0.5; background: #dbeafe; border: 2px dashed #2563eb; }
+  .edit-item.dragging { opacity: 0.5; background: #dbeafe; border: 2px dashed var(--color-primary); }
   .drag-handle { font-size: 22px; color: #64748b; padding: 4px 10px; touch-action: none; }
   .edit-info { flex: 1; }
   .mini-palette { display: flex; gap: 5px; flex-wrap: wrap; max-width: 140px; justify-content: flex-end; }
@@ -92,15 +130,16 @@
   .btn-stock-on { background: #dcfce7; color: #15803d; }
   .btn-stock-off { background: #fef3c7; color: #b45309; }
   .btn-del-row { background: #fee2e2; color: #b91c1c; }
+
   .toggle-row { display: flex; justify-content: space-between; align-items: center; }
   .switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; border-radius: 26px; transition: .2s; }
   .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: .2s; }
-  input:checked + .slider { background-color: #2563eb; }
+  input:checked + .slider { background-color: var(--color-primary); }
   input:checked + .slider:before { transform: translateX(22px); }
-  .qr-area { text-align: center; margin-top: 10px; display: none; }
   .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.92); color: #fff; padding: 14px 24px; border-radius: 10px; font-size: 16px; font-weight: bold; z-index: 200; display: none; text-align: center; }
+
   @media (min-width: 600px) {
     .header { padding: 14px 20px; }
     .header h1 { font-size: 20px; }
@@ -123,7 +162,14 @@
   }
 </style>
 </head>
-<body>
+
+ <body>
+  <!-- 未インストール（ブラウザ閲覧）時のアプリ化案内バナー -->
+  <div class="install-banner" id="install-banner">
+    <span>📱 ホーム画面に追加（アプリ化）してご利用ください</span>
+    <button class="install-btn" onclick="openInstallGuide()">やり方</button>
+  </div>
+
   <div class="header"><h1>頒布会計</h1><button class="btn-settings" onclick="openSettings()">⚙</button></div>
   <div class="minus-banner">⚠ マイナス適用中：引く授与品を選択</div>
   <div class="display-panel">
@@ -138,7 +184,7 @@
   <div class="float-minus-wrap"><button class="float-minus" id="btn-minus" onclick="toggleMinus()">−</button><div class="minus-label">再度押して取消</div></div>
   <div class="toast" id="toast"></div>
 
-  <!-- お預かり金テンキーモーダル -->
+  <!-- お預かり金＆臨時追加テンキーモーダル -->
   <div class="modal-overlay" id="numpad-modal">
     <div class="numpad-sheet">
       <div id="numpad-title" style="font-size:14px; color:#64748b; margin-bottom:4px;">お預かり金額（初穂料: <span id="modal-total">¥0</span>）</div>
@@ -161,11 +207,13 @@
       </div>
     </div>
   </div>
+
+    <!-- 設定画面モーダル -->
   <div class="modal-overlay" id="settings-modal">
     <div class="settings-modal">
       <div class="header">
         <h1>設定</h1>
-        <button class="btn-settings" style="background:#16a34a; font-size:14px; padding:6px 12px;" onclick="closeSettings()">完了して戻る</button>
+        <button class="btn-settings" style="background:var(--color-success); font-size:14px; padding:6px 12px;" onclick="closeSettings()">完了して戻る</button>
       </div>
       <div class="tab-bar">
         <button class="tab-btn active" id="tab-personal" onclick="switchTab('personal')">個人設定（端末保存）</button>
@@ -198,27 +246,23 @@
           </div>
         </div>
 
-        <div class="card-box">
-          <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">データ同期・招待</div>
-          <div style="display:flex; gap:8px;">
-            <button class="action-btn btn-deposit" style="flex:1; font-size:13px; padding:10px;" onclick="syncFromGAS()">最新授与品を取得</button>
-            <button class="action-btn btn-clear" style="flex:1; font-size:13px; padding:10px;" onclick="toggleQR()">招待用QR表示</button>
-          </div>
-          <div class="qr-area" id="qr-area">
-            <div style="font-size:12px; color:#475569; margin-bottom:6px;">このQRをカメラで読むと自動連携されます</div>
-            <img src="./qr.png" width="200" height="200" style="background:#fff; padding:8px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.15);" alt="招待QR">
-            <div style="margin-top:10px; display:flex; gap:6px; align-items:center;">
-              <input type="text" id="invite-url-text" readonly style="flex:1; padding:6px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; color:#334155; user-select:all; -webkit-user-select:all;">
-              <button class="action-btn btn-deposit" style="padding:7px 12px; font-size:12px; white-space:nowrap;" onclick="copyInviteUrl()">URLコピー</button>
+        <div style="font-size:12px; color:#64748b; margin-bottom:8px;">※ ≡ を長押しして上下にドラッグで並べ替え／丸タップで色変更</div>
+        <div class="edit-list" id="personal-list" style="margin-bottom:20px;"></div>
+
+        <!-- 最下部：折りたたみ式「同期・共有」メニュー -->
+        <details class="card-box" style="padding:10px 12px;">
+          <summary style="font-size:13px; color:#334155; font-weight:bold; cursor:pointer;">同期・共有（端末連携・アプリ配布）</summary>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+            <button class="action-btn btn-deposit" style="font-size:13px; padding:10px;" onclick="syncFromGAS()">今すぐ同期（最新授与品を取得）</button>
+            <div style="display:flex; gap:8px;">
+              <button class="action-btn btn-clear" style="flex:1; font-size:13px; padding:10px;" onclick="openAppUrlModal()">アプリURL表示</button>
+              <button class="action-btn btn-clear" style="flex:1; font-size:13px; padding:10px;" onclick="openLinkModal()">データ連携・招待</button>
             </div>
           </div>
-        </div>
-
-        <div style="font-size:12px; color:#64748b; margin-bottom:8px;">※ ≡ を長押しして上下にドラッグで並べ替え／丸タップで色変更</div>
-        <div class="edit-list" id="personal-list"></div>
+        </details>
       </div>
 
-     <!-- 管理者設定タブ -->
+      <!-- 管理者設定タブ -->
       <div class="settings-body" id="body-admin" style="display:none;">
         <div class="card-box">
           <div style="font-size:13px; font-weight:bold; margin-bottom:6px;" id="admin-form-title">新規授与品の追加（全端末共通）</div>
@@ -231,18 +275,71 @@
 
         <div class="edit-list" id="admin-list"></div>
         <button class="action-btn btn-enter" style="width:100%; margin-top:14px; margin-bottom:24px; padding:14px;" onclick="pushToGAS()">変更を保存（全端末に反映）</button>
+      </div>
+    </div>
+  </div>
 
-        <details class="card-box" style="padding:10px 12px;">
-          <summary style="font-size:12px; color:#64748b; font-weight:bold; cursor:pointer;">システム連携設定（通常は変更不要）</summary>
-          <div class="form-row" style="margin-top:8px; margin-bottom:0;">
-            <input type="text" id="in-gas-url" placeholder="https://google.com...">
-            <button class="action-btn btn-clear" style="padding:0 12px; font-size:13px;" onclick="saveGasUrl()">保存</button>
-          </div>
-        </details>
+    <!-- 1. アプリ化（ホーム画面追加）案内モーダル -->
+  <div class="modal-overlay center" id="install-guide-modal">
+    <div class="center-card">
+      <h3 style="margin:0 0 8px; font-size:17px;">ホーム画面に追加（アプリ化）</h3>
+      <p id="install-guide-text" style="font-size:13px; color:#475569; line-height:1.6; text-align:left; margin:0 0 14px;"></p>
+      <button class="action-btn btn-deposit" id="btn-native-install" style="display:none; width:100%; padding:11px; margin-bottom:8px;" onclick="triggerNativeInstall()">📲 今すぐインストールする</button>
+      <button class="action-btn btn-clear" style="width:100%; padding:10px;" onclick="closeSubModal('install-guide-modal')">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 2. アプリURL表示モーダル（配布用・GAS情報なしの安全QR） -->
+  <div class="modal-overlay center" id="app-url-modal">
+    <div class="center-card">
+      <h3 style="margin:0 0 6px; font-size:17px;">アプリ配布用QR</h3>
+      <p style="font-size:12px; color:#64748b; margin:0;">新規端末のカメラで読み取り、ホーム画面に追加してください</p>
+      <div class="qr-box" id="app-qr-box"></div>
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <input type="text" id="app-url-text" readonly style="flex:1; padding:6px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; user-select:all; -webkit-user-select:all;">
+        <button class="action-btn btn-deposit" style="padding:7px 12px; font-size:12px; white-space:nowrap;" onclick="copyText('app-url-text', 'アプリURLをコピーしました')">コピー</button>
+      </div>
+      <button class="action-btn btn-clear" style="width:100%; padding:10px;" onclick="closeSubModal('app-url-modal')">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 3. データ連携・招待モーダル（初回カメラ起動 / 親機QR生成 / URL手入力） -->
+  <div class="modal-overlay center" id="link-modal">
+    <div class="center-card">
+      <h3 style="margin:0 0 6px; font-size:17px;" id="link-modal-title">データ連携・招待</h3>
+      <p style="font-size:12px; color:#64748b; margin:0 0 10px;" id="link-modal-desc">親機の連携QRを読み取るか、URLを入力してください</p>
+
+      <!-- カメラ読み取りビュー -->
+      <div id="scanner-box" style="display:none; position:relative; width:100%; aspect-ratio:1/1; background:#000; border-radius:8px; overflow:hidden; margin-bottom:10px;">
+        <video id="qr-video" playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+        <canvas id="qr-canvas" style="display:none;"></canvas>
+      </div>
+      <button class="action-btn btn-deposit" id="btn-start-scan" style="width:100%; padding:11px; margin-bottom:10px;" onclick="startQrScanner()">📷 カメラで連携QRを読み取る</button>
+
+      <!-- 親機用：招待QR動的生成エリア（連携済みの時だけ表示） -->
+      <div id="invite-qr-section" style="display:none; border-top:1px solid #e2e8f0; padding-top:10px; margin-top:4px;">
+        <div style="font-size:12px; font-weight:bold; color:#334155;">他端末を連携させる（親機QR）</div>
+        <div class="qr-box" id="invite-qr-box"></div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input type="text" id="invite-url-text" readonly style="flex:1; padding:6px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; user-select:all; -webkit-user-select:all;">
+          <button class="action-btn btn-deposit" style="padding:7px 12px; font-size:12px; white-space:nowrap;" onclick="copyText('invite-url-text', '招待URLをコピーしました')">コピー</button>
+        </div>
       </div>
 
+      <!-- 手動URL入力（折りたたみ） -->
+      <details style="text-align:left; margin-bottom:12px; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;">
+        <summary style="font-size:12px; color:#64748b; font-weight:bold; cursor:pointer;">URLを直接入力・変更する</summary>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="in-gas-url" placeholder="https://google.com..." style="flex:1; padding:6px 8px; font-size:12px; border:1px solid #cbd5e1; border-radius:6px; user-select:auto; -webkit-user-select:auto;">
+          <button class="action-btn btn-enter" style="padding:6px 12px; font-size:12px;" onclick="saveGasUrl()">保存</button>
+        </div>
+      </details>
 
- <script>
+      <button class="action-btn btn-clear" style="width:100%; padding:10px;" onclick="closeLinkModal()">閉じる</button>
+    </div>
+  </div>
+
+  <script>
   // ローカルストレージの保存キーとカラーパレット（全10色）
   const KEY_ITEMS = 'hanpu_items_v1';
   const KEY_PREFS = 'hanpu_prefs_v1';
@@ -260,10 +357,22 @@
   let numpadMode = 'deposit'; // 'deposit'（お預かり） or 'custom'（臨時追加）
   let adminDraft = [], editingAdminIdx = -1;
   let wakeLockObj = null;
+  let deferredInstallPrompt = null; // Androidインストールイベント保持用
 
   // PWA用サービスワーカー登録
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Android Chrome等のインストールプロンプトを捕捉
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  // アプリ化（スタンドアロン起動）されているか判定
+  function isStandaloneApp() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   }
 
   // アプリ起動時の初期化処理
@@ -272,25 +381,33 @@
     const raw = params.get('id') || params.get('api');
     let isFirstInvite = false;
     if (raw) {
-      const prefix = 'https://' + '://google.com' + '/macros/s/';
-      const cleanUrl = raw.startsWith('http')
-        ? raw.trim()
-        : prefix + raw.trim() + '/exec';
+      const prefix = 'https://google.com';
+      const cleanUrl = raw.startsWith('http') ? raw.trim() : prefix + raw.trim() + '/exec';
       localStorage.setItem(KEY_GAS, cleanUrl);
       history.replaceState(null, '', location.pathname);
       isFirstInvite = true;
     }
+
     loadLocalData();
     buildDisplayList();
     renderTiles();
     applyWakeLock();
 
-    // 起動時に裏側で最新データを確認（初回招待時のみ通知を出す）
-    if (localStorage.getItem(KEY_GAS)) {
+    const hasGas = !!localStorage.getItem(KEY_GAS);
+    if (hasGas) {
       syncFromGAS(isFirstInvite, true);
     }
 
-    // 30秒ごとに自動でスプレッドシートの変更（頒布終了れなど）をチェック
+    // ブラウザ閲覧かアプリ起動かで初期案内を出し分け
+    if (!isStandaloneApp()) {
+      // 普通のブラウザで開いている時は上部に「アプリ化案内バナー」を表示
+      document.getElementById('install-banner').classList.add('show');
+    } else if (!hasGas) {
+      // ホーム画面アプリとして初回起動＆未連携の時は自動で連携カメラ画面を開く
+      openLinkModal(true);
+    }
+
+    // 30秒ごとに自動でスプレッドシートの変更（頒布終了など）をチェック
     setInterval(() => {
       if (document.visibilityState === 'visible' && localStorage.getItem(KEY_GAS)) {
         syncFromGAS(false, true);
@@ -298,12 +415,12 @@
     }, 30000);
   };
 
-  // スマホのスリープ解除やアプリ切り替えで画面に戻った時の処理
+  // スリープ解除やアプリ復帰時の処理
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-      applyWakeLock(); // 画面消灯無効を再適用
+      applyWakeLock();
       if (localStorage.getItem(KEY_GAS)) {
-        syncFromGAS(false, true); // 最新授与品を裏側でチェック
+        syncFromGAS(false, true);
       }
     }
   });
@@ -328,7 +445,6 @@
     } catch (e) {}
   }
 
-  // 個人設定を端末に保存する
   function savePrefs() { localStorage.setItem(KEY_PREFS, JSON.stringify(prefs)); }
 
   // 個人設定の並び順・色を反映した表示用リストを作成する
@@ -344,7 +460,6 @@
     displayList = ordered.map(item => ({ ...item, color: prefs.colors[item.id] || '#ffffff' }));
   }
 
-  // 金額のカンマ区切り・改行整形・トースト通知表示
   function formatYen(num) { return '¥' + Number(num).toLocaleString(); }
   function formatProductName(name) { return escapeHtml(name).replace(/\//g, '<br>'); }
   function showToast(msg) {
@@ -352,7 +467,8 @@
     t.textContent = msg; t.style.display = 'block';
     setTimeout(() => { t.style.display = 'none'; }, 1600);
   }
-  // メイン画面の授与品タイルを描画する（頒布終了れ時はグレー＋斜線＋操作無効）
+
+     // メイン画面の授与品タイルを描画する（頒布終了時はグレー＋斜線＋操作無効）
   function renderTiles() {
     const grid = document.getElementById('tile-grid');
     grid.className = 'tile-grid cols-' + prefs.cols;
@@ -457,7 +573,7 @@
     document.getElementById('numpad-modal').classList.add('open');
   }
 
-  // テンキーを閉じる・数字ボタン押下・クリア・確定（計算）処理
+  // テンキー操作（閉じる・数字・クリア・確定）
   function closeNumpad() { document.getElementById('numpad-modal').classList.remove('open'); }
   function pressNum(d) {
     if (numpadBuffer === "" && (d === "0" || d === "00")) return;
@@ -482,59 +598,44 @@
     closeNumpad();
     updateSummary();
   }
+
   // 画面の自動消灯（スリープ）無効化の適用・切り替え
   async function applyWakeLock() {
     if (!('wakeLock' in navigator)) return;
     if (prefs.keepAwake) {
-      try {
-        if (!wakeLockObj) wakeLockObj = await navigator.wakeLock.request('screen');
-      } catch (e) {}
+      try { if (!wakeLockObj) wakeLockObj = await navigator.wakeLock.request('screen'); } catch (e) {}
     } else {
       if (wakeLockObj) { await wakeLockObj.release(); wakeLockObj = null; }
     }
   }
-
   function toggleWakeLockSetting(checked) {
-    prefs.keepAwake = checked;
-    savePrefs();
-    applyWakeLock();
+    prefs.keepAwake = checked; savePrefs(); applyWakeLock();
     showToast(checked ? '画面の自動消灯を無効にしました' : '自動消灯を通常に戻しました');
   }
 
-  // 設定モーダルを開く・閉じる・タブ切り替え
+  // 設定モーダル制御・列数選択・個人リスト描画
   function openSettings() {
     switchTab('personal');
     updateColSelectorUI();
     document.getElementById('chk-wakelock').checked = !!prefs.keepAwake;
     renderPersonalList();
-    document.getElementById('qr-area').style.display = 'none';
-    document.getElementById('in-gas-url').value = localStorage.getItem(KEY_GAS) || '';
     adminDraft = JSON.parse(JSON.stringify(masterItems));
     resetAdminForm();
     renderAdminList();
     document.getElementById('settings-modal').classList.add('open');
   }
-
-  function closeSettings() {
-    buildDisplayList();
-    renderTiles();
-    document.getElementById('settings-modal').classList.remove('open');
-  }
-
+  function closeSettings() { buildDisplayList(); renderTiles(); document.getElementById('settings-modal').classList.remove('open'); }
   function switchTab(tab) {
     document.getElementById('tab-personal').classList.toggle('active', tab === 'personal');
     document.getElementById('tab-admin').classList.toggle('active', tab === 'admin');
     document.getElementById('body-personal').style.display = tab === 'personal' ? 'block' : 'none';
     document.getElementById('body-admin').style.display = tab === 'admin' ? 'block' : 'none';
   }
-
-  // タイルの横列数（3〜7列）の変更とUI反映
   function setCols(c) { prefs.cols = c; savePrefs(); updateColSelectorUI(); }
   function updateColSelectorUI() {
     [3, 4, 5, 6, 7].forEach(n => document.getElementById('col-' + n)?.classList.toggle('active', prefs.cols === n));
   }
 
-  // 個人設定の授与品リスト描画（色変更パレット付き）
   function renderPersonalList() {
     buildDisplayList();
     const list = document.getElementById('personal-list');
@@ -551,9 +652,7 @@
       list.appendChild(row);
     });
   }
-
   function setItemColor(id, color) { prefs.colors[id] = color; savePrefs(); renderPersonalList(); }
-
   // ≡ ハンドルの長押し（0.6秒）による上下ドラッグ並べ替え処理（スクロール邪魔防止付き）
   let dragSrcIdx = null, longPressTimer = null, startY = 0;
   function attachTouchSort(el) {
@@ -590,9 +689,7 @@
     handle.addEventListener('touchcancel', endDrag);
   }
 
-  // 管理者設定：GAS URL保存・授与品の追加・編集・頒布終了替・削除
-  function saveGasUrl() { localStorage.setItem(KEY_GAS, document.getElementById('in-gas-url').value.trim()); showToast('連携URLを保存しました'); }
-
+  // 管理者設定：授与品の追加・編集・頒布終了切替・削除
   function resetAdminForm() {
     editingAdminIdx = -1;
     document.getElementById('in-name').value = '';
@@ -600,40 +697,26 @@
     document.getElementById('admin-form-title').textContent = '新規授与品の追加（全端末共通）';
     document.getElementById('btn-admin-submit').textContent = 'リストに追加';
   }
-
   function addOrUpdateAdminItem() {
     const name = document.getElementById('in-name').value.trim();
     const price = Number(document.getElementById('in-price').value);
     if (!name || isNaN(price) || price < 0) { showToast('授与品名と金額を入力してください'); return; }
     if (editingAdminIdx >= 0) {
-      const t = adminDraft.at(editingAdminIdx);
-      t.name = name; t.price = price;
+      const t = adminDraft.at(editingAdminIdx); t.name = name; t.price = price;
     } else {
       adminDraft.push({ id: 'item_' + Date.now(), name, price, soldOut: false });
     }
-    resetAdminForm();
-    renderAdminList();
+    resetAdminForm(); renderAdminList();
   }
-
   function startEditAdmin(idx) {
-    const item = adminDraft.at(idx);
-    editingAdminIdx = idx;
+    const item = adminDraft.at(idx); editingAdminIdx = idx;
     document.getElementById('in-name').value = item.name;
     document.getElementById('in-price').value = item.price;
     document.getElementById('admin-form-title').textContent = '授与品の編集';
     document.getElementById('btn-admin-submit').textContent = 'リストを更新';
   }
-
-  function toggleAdminSoldOut(idx) {
-    adminDraft[idx].soldOut = !adminDraft[idx].soldOut;
-    renderAdminList();
-  }
-
-  function deleteAdminItem(idx) {
-    adminDraft.splice(idx, 1);
-    if (editingAdminIdx === idx) resetAdminForm();
-    renderAdminList();
-  }
+  function toggleAdminSoldOut(idx) { adminDraft[idx].soldOut = !adminDraft[idx].soldOut; renderAdminList(); }
+  function deleteAdminItem(idx) { adminDraft.splice(idx, 1); if (editingAdminIdx === idx) resetAdminForm(); renderAdminList(); }
 
   function renderAdminList() {
     const list = document.getElementById('admin-list');
@@ -648,10 +731,11 @@
       list.appendChild(row);
     });
   }
+
   // スプレッドシート（GAS）へ管理者設定の授与品リストを送信・保存する
   async function pushToGAS() {
     const url = localStorage.getItem(KEY_GAS);
-    if (!url) { showToast('先にGASのURLを保存してください'); return; }
+    if (!url) { showToast('先にデータ連携を設定してください'); return; }
     showToast('変更を反映中...');
     try {
       const saveUrl = `${url}?action=save&data=${encodeURIComponent(JSON.stringify(adminDraft))}`;
@@ -661,17 +745,15 @@
         masterItems = JSON.parse(JSON.stringify(adminDraft));
         localStorage.setItem(KEY_ITEMS, JSON.stringify(masterItems));
         renderPersonalList();
-        showToast('変更を反映しました！');
-      } else {
-        showToast('保存に失敗しました');
-      }
+        showToast('変更を全端末に反映しました！');
+      } else { showToast('保存に失敗しました'); }
     } catch (e) { showToast('送信エラーが発生しました'); }
   }
 
-  // スプレッドシート（GAS）から最新データを取得（自動同期時は変更があった時のみ画面更新）
+  // スプレッドシート（GAS）から最新データを取得（自動同期時は変更があった時のみ更新）
   async function syncFromGAS(showInitialMsg = false, isSilent = false) {
     const url = localStorage.getItem(KEY_GAS);
-    if (!url) { if (!isSilent) showToast('連携URLが未設定です'); return; }
+    if (!url) { if (!isSilent) showToast('データ連携が未設定です'); return; }
     if (!isSilent) showToast('最新データを確認中...');
     try {
       const res = await fetch(url);
@@ -679,9 +761,7 @@
       if (Array.isArray(data) && data.length > 0) {
         const prevJson = JSON.stringify(masterItems);
         const nextJson = JSON.stringify(data);
-
         if (prevJson !== nextJson) {
-          // 新しく頒布終了になった授与品を検出して通知する
           const oldMap = new Map(masterItems.map(i => [i.id, i]));
           const newlySoldOut = data.filter(item => item.soldOut && (!oldMap.has(item.id) || !oldMap.get(item.id).soldOut));
 
@@ -690,57 +770,161 @@
           if (!document.getElementById('settings-modal').classList.contains('open')) {
             adminDraft = JSON.parse(nextJson);
           }
-          renderAdminList();
-          renderPersonalList();
-          buildDisplayList();
-          renderTiles();
+          renderAdminList(); renderPersonalList(); buildDisplayList(); renderTiles();
 
           if (newlySoldOut.length > 0) {
             showToast(`「${newlySoldOut[0].name.replace(/\//g, '')}」が頒布終了になりました`);
-          } else if (showInitialMsg) {
-            showToast('連携完了！授与品を取得しました');
-          } else if (!isSilent) {
-            showToast('最新授与品に更新しました');
-          }
+          } else if (showInitialMsg) { showToast('連携完了！授与品を取得しました'); }
+          else if (!isSilent) { showToast('最新授与品に更新しました'); }
         } else {
           if (showInitialMsg) showToast('連携完了！授与品を取得しました');
           else if (!isSilent) showToast('すでに最新の状態です');
         }
       }
-    } catch (e) {
-      if (!isSilent) showToast('取得に失敗しました（URLを確認してください）');
-    }
+    } catch (e) { if (!isSilent) showToast('取得に失敗しました（URLを確認してください）'); }
   }
 
-  // 招待用URLの生成・QRエリア開閉・URLコピー処理
+  // 1. アプリ化（ホーム画面追加）手順ガイド＆Androidネイティブインストール
+  function openInstallGuide() {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const guideEl = document.getElementById('install-guide-text');
+    const nativeBtn = document.getElementById('btn-native-install');
+    if (deferredInstallPrompt) {
+      nativeBtn.style.display = 'block';
+      guideEl.innerHTML = '下のボタンを押すか、ブラウザ右上メニュー「︙」＞「アプリをインストール」からホーム画面に追加してください。';
+    } else if (isIOS) {
+      nativeBtn.style.display = 'none';
+      guideEl.innerHTML = '1. 画面下の <b>共有ボタン（□に↑）</b> をタップ<br>2. 下へスクロールして <b>「ホーム画面に追加」</b> をタップ<br>3. 右上の <b>「追加」</b> を押して完了です。';
+    } else {
+      nativeBtn.style.display = 'none';
+      guideEl.innerHTML = '1. ブラウザ右上の <b>メニュー（︙）</b> をタップ<br>2. <b>「ホーム画面に追加」</b> または <b>「アプリをインストール」</b> をタップしてください。';
+    }
+    document.getElementById('install-guide-modal').classList.add('open');
+  }
+  async function triggerNativeInstall() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      document.getElementById('install-banner').classList.remove('show');
+      closeSubModal('install-guide-modal');
+    }
+    deferredInstallPrompt = null;
+  }
+
+  // 2. アプリURL表示モーダル（配布用・素のURLをQR動的生成）
+  function openAppUrlModal() {
+    const appUrl = location.origin + location.pathname;
+    document.getElementById('app-url-text').value = appUrl;
+    const box = document.getElementById('app-qr-box');
+    box.innerHTML = '';
+    new QRCode(box, { text: appUrl, width: 180, height: 180 });
+    document.getElementById('app-url-modal').classList.add('open');
+  }
+
+  // 3. データ連携・招待モーダル（初回自動起動 / カメラ読取 / 親機QR動的生成 / URL手入力）
+  let qrStream = null, qrScanTimer = null;
   function getInviteUrl() {
     const url = localStorage.getItem(KEY_GAS) || '';
     const match = url.match(/\/s\/([^\/]+)\/exec/);
     if (match) return location.origin + location.pathname + '?id=' + match.at(1);
     if (url) return location.origin + location.pathname + '?api=' + encodeURIComponent(url);
-    return location.origin + location.pathname;
+    return '';
   }
 
-  function toggleQR() {
-    const area = document.getElementById('qr-area');
-    if (area.style.display === 'block') { area.style.display = 'none'; return; }
-    document.getElementById('invite-url-text').value = getInviteUrl();
-    area.style.display = 'block';
-  }
+  function openLinkModal(isInitialBoot = false) {
+    document.getElementById('scanner-box').style.display = 'none';
+    document.getElementById('btn-start-scan').style.display = 'block';
+    const currentGas = localStorage.getItem(KEY_GAS) || '';
+    document.getElementById('in-gas-url').value = currentGas;
 
-  function copyInviteUrl() {
-    const text = document.getElementById('invite-url-text').value;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast('招待URLをコピーしました！'));
+    if (isInitialBoot) {
+      document.getElementById('link-modal-title').textContent = '初期連携設定';
+      document.getElementById('link-modal-desc').textContent = '授与品データを同期するため、親機の「データ連携QR」を読み取ってください';
     } else {
-      const el = document.getElementById('invite-url-text');
-      el.select();
-      document.execCommand('copy');
-      showToast('招待URLをコピーしました！');
+      document.getElementById('link-modal-title').textContent = 'データ連携・招待';
+      document.getElementById('link-modal-desc').textContent = '親機のQRを読み取るか、下のQRを他端末で読み取ってください';
+    }
+
+    const inviteSec = document.getElementById('invite-qr-section');
+    if (currentGas) {
+      const inviteUrl = getInviteUrl();
+      document.getElementById('invite-url-text').value = inviteUrl;
+      const box = document.getElementById('invite-qr-box');
+      box.innerHTML = '';
+      new QRCode(box, { text: inviteUrl, width: 180, height: 180 });
+      inviteSec.style.display = 'block';
+    } else {
+      inviteSec.style.display = 'none';
+    }
+    document.getElementById('link-modal').classList.add('open');
+  }
+
+  function closeLinkModal() {
+    if (qrScanTimer) { cancelAnimationFrame(qrScanTimer); qrScanTimer = null; }
+    if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+    document.getElementById('link-modal').classList.remove('open');
+  }
+
+  async function startQrScanner() {
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      const video = document.getElementById('qr-video');
+      video.srcObject = qrStream;
+      await video.play();
+      document.getElementById('scanner-box').style.display = 'block';
+      document.getElementById('btn-start-scan').style.display = 'none';
+      scanQrFrame();
+    } catch (e) { showToast('カメラを起動できませんでした（権限を確認してください）'); }
+  }
+
+  function scanQrFrame() {
+    const video = document.getElementById('qr-video');
+    if (video.readyState === video.HAVE_ENOUGH_DATA) {
+      const canvas = document.getElementById('qr-canvas');
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(imgData.data, imgData.width, imgData.height);
+
+      if (code && code.data) {
+        try {
+          const scannedUrl = new URL(code.data);
+          const raw = scannedUrl.searchParams.get('id') || scannedUrl.searchParams.get('api');
+          if (raw) {
+            const prefix = 'https://google.com';
+            const cleanUrl = raw.startsWith('http') ? raw.trim() : prefix + raw.trim() + '/exec';
+            localStorage.setItem(KEY_GAS, cleanUrl);
+            closeLinkModal();
+            syncFromGAS(true, false);
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+    qrScanTimer = requestAnimationFrame(scanQrFrame);
+  }
+
+  function saveGasUrl() {
+    const val = document.getElementById('in-gas-url').value.trim();
+    if (!val) return;
+    localStorage.setItem(KEY_GAS, val);
+    closeLinkModal();
+    syncFromGAS(true, false);
+  }
+
+  function copyText(inputId, msg) {
+    const el = document.getElementById(inputId);
+    if (!el.value) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(el.value).then(() => showToast(msg));
+    } else {
+      el.select(); document.execCommand('copy'); showToast(msg);
     }
   }
 
-  // HTMLエスケープ処理（XSS防止）
+  function closeSubModal(id) { document.getElementById(id).classList.remove('open'); }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
