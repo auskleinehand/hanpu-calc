@@ -1,5 +1,12 @@
 const CACHE_NAME = 'hanpu-calc-v6';
-const ASSETS = new Array('./', './index.html', './manifest.json', './icon.png');
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.png',
+  './qrcode.min.js',
+  './jsQR.min.js'
+];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
