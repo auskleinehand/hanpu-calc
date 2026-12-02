@@ -10,8 +10,8 @@
 <link rel="manifest" href="./manifest.json">
 <title>頒布会計</title>
 
-<script src="./qrcode.min.js" defer></script>
-<script src="./jsQR.min.js" defer></script>
+<script src="./qrcode.min.js"></script>
+<script src="./jsQR.min.js"></script>
 
 <style>
   :root {
@@ -394,18 +394,22 @@
     renderTiles();
     applyWakeLock();
 
+
     const hasGas = !!localStorage.getItem(KEY_GAS);
+    // 初期値（お札1個だけ）のままかどうか判定
+    const isInitialOnly = (masterItems.length === 1 && masterItems[0].id === 'item_1');
+
     if (hasGas) {
       syncFromGAS(isFirstInvite, true);
     }
-
+    
     // ブラウザ閲覧かアプリ起動かで初期案内を出し分け
     if (!isStandaloneApp()) {
-      // 普通のブラウザで開いている時は上部に「アプリ化案内バナー」を表示
       document.getElementById('install-banner').classList.add('show');
-    } else if (!hasGas) {
-      // ホーム画面アプリとして初回起動＆未連携の時は自動で連携カメラ画面を開く
-      openLinkModal(true);
+    } else if (!hasGas || isInitialOnly) {
+      // 普通のブラウザで開いている時は上部に「アプリ化案内バナー」を表示
+      // アプリ起動時：未連携、または商品が初期値1個だけの場合は連携を促すポップアップを表示
+      openLinkModal(true, isInitialOnly && hasGas);
     }
 
     // 30秒ごとに自動でスプレッドシートの変更（頒布終了など）をチェック
@@ -829,13 +833,16 @@
     return localStorage.getItem(KEY_GAS) || '';
   }
 
-  function openLinkModal(isInitialBoot = false) {
+  function openLinkModal(isInitialBoot = false, isInitialDataWarn = false) {
     document.getElementById('scanner-box').style.display = 'none';
     document.getElementById('btn-start-scan').style.display = 'block';
     const currentGas = localStorage.getItem(KEY_GAS) || '';
     document.getElementById('in-gas-url').value = currentGas;
 
-    if (isInitialBoot) {
+    if (isInitialDataWarn) {
+      document.getElementById('link-modal-title').textContent = '⚠ 授与品データが未同期です';
+      document.getElementById('link-modal-desc').innerHTML = '<span style="color:#dc2626; font-weight:bold;">現在、初期サンプル（お札1件）のみ表示されています。</span><br>親機の連携QRを読み取るか、設定から同期してください。';
+    } else if (isInitialBoot) {
       document.getElementById('link-modal-title').textContent = '初期連携設定';
       document.getElementById('link-modal-desc').textContent = '授与品データを同期するため、親機の「データ連携QR」を読み取ってください';
     } else {
@@ -844,7 +851,7 @@
     }
 
     const inviteSec = document.getElementById('invite-qr-section');
-    if (currentGas) {
+    if (currentGas && typeof QRCode !== 'undefined') {
       const inviteUrl = getInviteUrl();
       document.getElementById('invite-url-text').value = inviteUrl;
       const box = document.getElementById('invite-qr-box');
@@ -857,57 +864,43 @@
     document.getElementById('link-modal').classList.add('open');
   }
 
-  function closeLinkModal() {
-    if (qrScanTimer) { cancelAnimationFrame(qrScanTimer); qrScanTimer = null; }
-    if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
-    document.getElementById('link-modal').classList.remove('open');
-  }
-
-  async function startQrScanner() {
-    try {
-      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      const video = document.getElementById('qr-video');
-      video.srcObject = qrStream;
-      await video.play();
-      document.getElementById('scanner-box').style.display = 'block';
-      document.getElementById('btn-start-scan').style.display = 'none';
-      scanQrFrame();
-    } catch (e) { showToast('カメラを起動できませんでした（権限を確認してください）'); }
-  }
-
   function scanQrFrame() {
     const video = document.getElementById('qr-video');
-    if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0 && typeof jsQR !== 'undefined') {
       const canvas = document.getElementById('qr-canvas');
-      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
+      // スマホの高解像度映像を幅400pxに縮小して解析し、読み取り速度を大幅アップ
+      const scale = Math.min(1, 400 / video.videoWidth);
+      canvas.width = Math.floor(video.videoWidth * scale);
+      canvas.height = Math.floor(video.videoHeight * scale);
+
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const code = jsQR(imgData.data, imgData.width, imgData.height);
+      const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
 
       if (code && code.data) {
+        const text = code.data.trim();
+        let cleanUrl = '';
         try {
-          const scannedUrl = new URL(code.data.trim());
-          // 1. 純粋なGASのURL（://google.com）を直接読み取った場合
-          if (scannedUrl.hostname === '://google.com' && scannedUrl.pathname.endsWith('/exec')) {
-            localStorage.setItem(KEY_GAS, scannedUrl.href);
-            closeLinkModal();
-            syncFromGAS(true, false);
-            return;
-          }
-          // 2. 以前の ?id= 形式を読み取った場合にも対応
-          const raw = scannedUrl.searchParams.get('id') || scannedUrl.searchParams.get('api');
+          const u = new URL(text);
+          const raw = u.searchParams.get('id') || u.searchParams.get('api');
           if (raw) {
-            const prefix = 'https://://google.com/macros/s/';
-            const cleanUrl = raw.startsWith('http') ? raw.trim() : prefix + raw.trim() + '/exec';
-            localStorage.setItem(KEY_GAS, cleanUrl);
-            closeLinkModal();
-            syncFromGAS(true, false);
-            return;
+            cleanUrl = raw.startsWith('http') ? raw.trim() : 'https://google.com' + raw.trim() + '/exec';
+          } else if (text.startsWith('https://google.com')) {
+            cleanUrl = text;
           }
         } catch (e) {}
-      }
 
+        if (cleanUrl) {
+          if (navigator.vibrate) navigator.vibrate(50);
+          localStorage.setItem(KEY_GAS, cleanUrl);
+          closeLinkModal();
+          syncFromGAS(true, false);
+          return;
+        } else {
+          showToast('別のQRコードです（連携用QRをかざしてください）');
+        }
+      }
     }
     qrScanTimer = requestAnimationFrame(scanQrFrame);
   }
