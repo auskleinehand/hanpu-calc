@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hanpu-calc-v7';
+const CACHE_NAME = 'hanpu-calc-v8';
 const ASSETS = [
   './',
   './index.html',
