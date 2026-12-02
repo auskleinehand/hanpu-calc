@@ -887,10 +887,18 @@
 
       if (code && code.data) {
         try {
-          const scannedUrl = new URL(code.data);
+          const scannedUrl = new URL(code.data.trim());
+          // 1. 純粋なGASのURL（://google.com）を直接読み取った場合
+          if (scannedUrl.hostname === '://google.com' && scannedUrl.pathname.endsWith('/exec')) {
+            localStorage.setItem(KEY_GAS, scannedUrl.href);
+            closeLinkModal();
+            syncFromGAS(true, false);
+            return;
+          }
+          // 2. 以前の ?id= 形式を読み取った場合にも対応
           const raw = scannedUrl.searchParams.get('id') || scannedUrl.searchParams.get('api');
           if (raw) {
-            const prefix = 'https://google.com';
+            const prefix = 'https://://google.com/macros/s/';
             const cleanUrl = raw.startsWith('http') ? raw.trim() : prefix + raw.trim() + '/exec';
             localStorage.setItem(KEY_GAS, cleanUrl);
             closeLinkModal();
@@ -899,6 +907,7 @@
           }
         } catch (e) {}
       }
+
     }
     qrScanTimer = requestAnimationFrame(scanQrFrame);
   }
