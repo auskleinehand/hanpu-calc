@@ -15,18 +15,29 @@
 
 <style>
   :root {
-    /* ▼ ここの色セットを変えるだけでアプリ全体の配色がすべて変わります */
+    /* ▼ 全体のベース・ヘッダー */
     --bg-body: #f3f4f6;            /* 全体の背景色 */
     --bg-header: #1e293b;          /* 上部ヘッダー背景色 */
     --text-header: #ffffff;        /* 上部ヘッダー文字色 */
-    --bg-header-btn: #475569;      /* ヘッダー内の設定ボタン色 */
-    --color-primary: #2563eb;      /* メイン色（お預かり・保存・選択枠） */
-    --color-primary-bg: #eff6ff;   /* メイン色の薄い背景 */
-    --color-primary-bd: #93c5fd;   /* メイン色の薄い枠線 */
-    --color-success: #16a34a;      /* 完了・確定ボタン色（緑系） */
-    --color-danger: #dc2626;       /* マイナス・お戻し・警告色（赤系） */
-    --color-danger-vivid: #ef4444; /* マイナスフロートボタン色 */
-    --color-sub-btn: #e2e8f0;      /* サブボタン背景色（AC・閉じる等） */
+    --bg-header-btn: #475569;      /* ヘッダー内の歯車ボタン色 */
+
+    /* ▼ お預かりパネル・タイル選択・数量バッジ */
+    --color-deposit: #2563eb;      /* お預かり金額・選択枠・数量バッジ（青系） */
+    --color-deposit-bg: #eff6ff;   /* お預かりボックスの薄い背景 */
+    --color-deposit-bd: #93c5fd;   /* お預かりボックスの薄い枠線 */
+
+    /* ▼ 左下「＋（臨時追加）」フロートボタン */
+    --color-plus: #2563eb;         /* プラスボタンの枠・文字・バッジ色 */
+    --color-plus-bg: #eff6ff;      /* プラスボタン押下時の背景色 */
+
+    /* ▼ 設定画面内のアクションボタン・トグル・列数選択 */
+    --color-btn-main: #8b1e24;     /* 設定画面内のメインボタン・スイッチON・列数選択（えんじ色） */
+    --color-success: #166534;      /* 「完了して戻る」「保存」「計算」など確定ボタン（深緑） */
+
+    /* ▼ マイナス・警告・サブボタン */
+    --color-danger: #dc2626;       /* マイナスバナー・お戻し金額（赤系） */
+    --color-danger-vivid: #ef4444; /* 右下マイナスボタン色 */
+    --color-sub-btn: #e2e8f0;      /* AC・閉じる・キャンセル等のサブボタン背景 */
     --text-sub-btn: #334155;       /* サブボタン文字色 */
   }
 
@@ -34,9 +45,9 @@
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-body); color: #1f2937; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 
   /* ブラウザ閲覧時のアプリ化案内バナー */
-  .install-banner { display: none; background: var(--color-primary); color: #fff; padding: 8px 12px; font-size: 12px; align-items: center; justify-content: space-between; gap: 8px; }
+  .install-banner { display: none; background: var(--color-btn-main); color: #fff; padding: 8px 12px; font-size: 12px; align-items: center; justify-content: space-between; gap: 8px; }
   .install-banner.show { display: flex; }
-  .install-btn { background: #fff; color: var(--color-primary); border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+  .install-btn { background: #fff; color: var(--color-btn-main); border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: bold; white-space: nowrap; }
 
   .header { background: var(--bg-header); color: var(--text-header); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
   .header h1 { margin: 0; font-size: 16px; }
@@ -45,12 +56,12 @@
   .display-panel { background: #fff; padding: 10px; border-bottom: 2px solid #cbd5e1; }
   .summary-grid { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 6px; align-items: stretch; }
   .summary-box { background: #f8fafc; padding: 6px 8px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: center; text-align: right; }
-  .summary-box.deposit-btn { border: 1.5px solid var(--color-primary-bd); background: var(--color-primary-bg); }
+  .summary-box.deposit-btn { border: 1.5px solid var(--color-deposit-bd); background: var(--color-deposit-bg); }
   .summary-label { font-size: 11px; color: #64748b; text-align: left; }
-  .deposit-btn .summary-label { color: var(--color-primary); font-weight: bold; }
+  .deposit-btn .summary-label { color: var(--color-deposit); font-weight: bold; }
   .summary-val { font-size: 18px; font-weight: bold; font-variant-numeric: tabular-nums; margin-top: 2px; }
   .val-total { color: #0f172a; }
-  .val-deposit { color: var(--color-primary); }
+  .val-deposit { color: var(--color-deposit); }
   .val-change { color: var(--color-danger); }
   .change-wrap { display: flex; gap: 6px; }
   .change-wrap .summary-box { flex: 1; }
@@ -66,14 +77,14 @@
   .tile-grid.cols-7 { grid-template-columns: repeat(7, 1fr); gap: 5px; }
   .tile { container-type: inline-size; aspect-ratio: 1 / 1; border: 1px solid #cbd5e1; border-radius: 12px; padding: 6px 4px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.06); display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
   .tile:active { transform: scale(0.95); }
-  .tile.selected { border: 2.5px solid var(--color-primary); }
+  .tile.selected { border: 2.5px solid var(--color-deposit); }
   .tile.sold-out { opacity: 0.65; pointer-events: none; background-color: #cbd5e1 !important; background-image: repeating-linear-gradient(-45deg, rgba(100,116,139,0.22), rgba(100,116,139,0.22) 8px, transparent 8px, transparent 16px) !important; }
   .sold-out-tag { font-size: 11px; font-weight: bold; color: #fff; background: #475569; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
   .tile-name { font-size: clamp(11px, 16cqi, 28px); margin-bottom: clamp(4px, 10cqi, 18px); font-weight: bold; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.2; }
   .tile-price { font-size: clamp(10px, 13.5cqi, 22px); color: #334155; font-weight: 600; }
-  .tile-badge { position: absolute; top: -10px; right: -10px; background: var(--color-primary); color: #fff; font-size: 20px; font-weight: bold; min-width: 38px; height: 38px; padding: 0 6px; border-radius: 19px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.35); border: 2.5px solid #fff; z-index: 10; }
+  .tile-badge { position: absolute; top: -10px; right: -10px; background: var(--color-deposit); color: #fff; font-size: 20px; font-weight: bold; min-width: 38px; height: 38px; padding: 0 6px; border-radius: 19px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.35); border: 2.5px solid #fff; z-index: 10; }
 
-   /* マイナス適用モード・フロートボタン */
+  /* マイナス適用モード・フロートボタン */
   body.minus-mode .tile:not(.sold-out) { border: 2.5px dashed var(--color-danger-vivid); background-image: repeating-linear-gradient(45deg, rgba(239,68,68,0.06), rgba(239,68,68,0.06) 10px, transparent 10px, transparent 20px); }
   .minus-banner { display: none; background: var(--color-danger); color: #fff; text-align: center; font-size: 13px; font-weight: bold; padding: 6px; }
   body.minus-mode .minus-banner { display: block; }
@@ -84,14 +95,14 @@
   .float-minus.active + .minus-label { display: block; }
 
   .float-plus-wrap { position: fixed; left: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; z-index: 50; }
-  .float-plus { width: 62px; height: 62px; border-radius: 50%; background: #fff; color: var(--color-primary); border: 3px solid var(--color-primary); font-size: 32px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); position: relative; }
-  .float-plus:active { transform: scale(0.95); background: var(--color-primary-bg); }
-  .plus-badge { position: absolute; top: -6px; right: -6px; background: var(--color-primary); color: #fff; font-size: 16px; font-weight: bold; min-width: 30px; height: 30px; padding: 0 5px; border-radius: 15px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+  .float-plus { width: 62px; height: 62px; border-radius: 50%; background: #fff; color: var(--color-plus); border: 3px solid var(--color-plus); font-size: 32px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); position: relative; }
+  .float-plus:active { transform: scale(0.95); background: var(--color-plus-bg); }
+  .plus-badge { position: absolute; top: -6px; right: -6px; background: var(--color-plus); color: #fff; font-size: 16px; font-weight: bold; min-width: 30px; height: 30px; padding: 0 5px; border-radius: 15px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
 
   /* 汎用ボタン・モーダル・設定画面 */
   .action-btn { border: none; border-radius: 8px; font-size: 15px; font-weight: bold; padding: 12px 4px; }
   .btn-clear { background: var(--color-sub-btn); color: var(--text-sub-btn); }
-  .btn-deposit { background: var(--color-primary); color: #fff; }
+  .btn-deposit { background: var(--color-btn-main); color: #fff; }
   .btn-enter { background: var(--color-success); color: #fff; }
   .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: flex-end; justify-content: center; }
   .modal-overlay.open { display: flex; }
@@ -116,11 +127,11 @@
   .form-row input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; width: 100%; user-select: auto; -webkit-user-select: auto; }
   .col-selector { display: flex; gap: 4px; }
   .col-opt { flex: 1; padding: 8px 2px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-weight: bold; text-align: center; font-size: 14px; }
-  .col-opt.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+  .col-opt.active { background: var(--color-btn-main); color: #fff; border-color: var(--color-btn-main); }
 
   .edit-list { display: flex; flex-direction: column; gap: 8px; }
   .edit-item { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 8px; touch-action: pan-y; }
-  .edit-item.dragging { opacity: 0.5; background: #dbeafe; border: 2px dashed var(--color-primary); }
+  .edit-item.dragging { opacity: 0.5; background: #fee2e2; border: 2px dashed var(--color-btn-main); }
   .drag-handle { font-size: 22px; color: #64748b; padding: 4px 10px; touch-action: none; }
   .edit-info { flex: 1; }
   .mini-palette { display: flex; gap: 5px; flex-wrap: wrap; max-width: 140px; justify-content: flex-end; }
@@ -137,7 +148,7 @@
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider { position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1; border-radius: 26px; transition: .2s; }
   .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: .2s; }
-  input:checked + .slider { background-color: var(--color-primary); }
+  input:checked + .slider { background-color: var(--color-btn-main); }
   input:checked + .slider:before { transform: translateX(22px); }
   .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 23, 42, 0.92); color: #fff; padding: 14px 24px; border-radius: 10px; font-size: 16px; font-weight: bold; z-index: 200; display: none; text-align: center; }
 
