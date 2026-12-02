@@ -846,10 +846,9 @@
     return '';
   }
 
+  // 親機：保存されているURLを加工せずそのまま返す
   function getInviteUrl() {
-    const valid = buildValidGasUrl(localStorage.getItem(KEY_GAS));
-    if (valid) localStorage.setItem(KEY_GAS, valid);
-    return valid;
+    return (localStorage.getItem(KEY_GAS) || '').trim();
   }
 
   function openLinkModal(isInitialBoot = false, isInitialDataWarn = false) {
@@ -899,6 +898,7 @@
     } catch (e) { showToast('カメラを起動できませんでした（権限を確認してください）'); }
   }
 
+  // 子機（カメラ読取）：末尾が /exec ならそのまま保存して同期する
   function scanQrFrame() {
     const video = document.getElementById('qr-video');
     if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0 && typeof jsQR !== 'undefined') {
@@ -913,10 +913,10 @@
       const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
 
       if (code && code.data) {
-        const validUrl = buildValidGasUrl(code.data);
-        if (validUrl) {
+        const text = code.data.trim();
+        if (text.startsWith('http') && text.endsWith('/exec')) {
           if (navigator.vibrate) navigator.vibrate(50);
-          localStorage.setItem(KEY_GAS, validUrl);
+          localStorage.setItem(KEY_GAS, text);
           closeLinkModal();
           syncFromGAS(true, false);
           return;
@@ -928,19 +928,17 @@
     qrScanTimer = requestAnimationFrame(scanQrFrame);
   }
 
+  // 子機（直接入力）：末尾が /exec ならそのまま保存して同期する
   function saveGasUrl() {
-    const val = document.getElementById('in-gas-url').value;
-    const validUrl = buildValidGasUrl(val);
-    if (!validUrl) {
-      showToast('正しいGASのURLを入力してください');
+    const text = document.getElementById('in-gas-url').value.trim();
+    if (!text.startsWith('http') || !text.endsWith('/exec')) {
+      showToast('末尾が /exec の正しいURLを入力してください');
       return;
     }
-    localStorage.setItem(KEY_GAS, validUrl);
+    localStorage.setItem(KEY_GAS, text);
     closeLinkModal();
     syncFromGAS(true, false);
   }
-
-
     
   function copyText(inputId, msg) {
     const el = document.getElementById(inputId);
